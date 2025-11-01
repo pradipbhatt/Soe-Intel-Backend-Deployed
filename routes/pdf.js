@@ -1,0 +1,69 @@
+const express = require('express');
+const router = express.Router();
+const { multerUpload } = require('../config/cloudinary');
+const verifyToken = require('../middleware/verifyToken');
+const { uploadLimiter } = require('../middleware/rateLimiter');
+
+const {
+  uploadPdf,
+  uploadPdfFromUrl,
+  getAllPdfs,
+  getFilterMetadata,
+  getPdfById,
+  getPdfsBySemester,
+  deletePdf,
+  updatePdf,
+  getUserPdfs
+} = require('../controllers/pdfController');
+
+// Logging middleware for all PDF routes
+router.use((req, res, next) => {
+  console.log(`📄 [PDF Route] ${req.method} ${req.path}`);
+  next();
+});
+
+// Custom upload handler to catch Multer errors gracefully
+const handleUpload = (req, res, next) => {
+  multerUpload.single('pdf')(req, res, (err) => {
+    if (err) {
+      console.error('Multer upload error:', err);
+      return res.status(400).json({
+        success: false,
+        message: err.message || 'File upload failed',
+        error: err.message
+      });
+    }
+    next();
+  });
+};
+
+// Routes
+
+// Upload new PDF file (with rate limiting and auth)
+router.post('/upload', uploadLimiter, verifyToken, handleUpload, uploadPdf);
+
+// Upload PDF from Google Drive URL (with rate limiting and auth)
+router.post('/upload-url', uploadLimiter, verifyToken, uploadPdfFromUrl);
+
+// Get user's own PDFs (protected)
+router.post('/user/pdfs', getUserPdfs);
+
+// Get filter metadata (available filter options)
+router.get('/metadata/filters', getFilterMetadata);
+
+// Get all PDFs with filters and pagination
+router.get('/', getAllPdfs);
+
+// Get PDFs by semester
+router.get('/semester/:semester', getPdfsBySemester);
+
+// Get PDF by ID
+router.get('/:id', getPdfById);
+
+// Update existing PDF (protected, with rate limiting)
+router.put('/:id', uploadLimiter, verifyToken, handleUpload, updatePdf);
+
+// Delete a PDF (protected)
+router.delete('/:id', verifyToken, deletePdf);
+
+module.exports = router;
