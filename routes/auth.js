@@ -20,7 +20,7 @@ const {
   verifyResetToken,
   confirmPasswordReset
 } = require('../controllers/authController');
-const { verifyFirebaseToken } = require('../middleware/auth');
+const { verifyFirebaseToken, isAdmin } = require('../middleware/auth');
 const verifyTokenMiddleware = require('../middleware/verifyToken');
 
 /**
@@ -107,23 +107,23 @@ router.post('/email', emailAuth);
 // 👤 Get current user info
 router.post('/user', getCurrentUser);
 
-// Get all users with pagination
-router.get('/users', getAllUsers);
+// Get all users with pagination (Admin only)
+router.get('/users', verifyFirebaseToken, isAdmin, getAllUsers);
 
-// Get basic stats
-router.get('/stats', getStats);
+// Get basic stats (Admin only)
+router.get('/stats', verifyFirebaseToken, isAdmin, getStats);
 
 // Get user count (public endpoint for homepage)
 router.get('/user-count', getUserCount);
 
-// 📝 Update user role
-router.put('/user', updateUser);
+// 📝 Update user role (Admin only)
+router.put('/user', verifyFirebaseToken, isAdmin, updateUser);
 
 // 📝 Update own profile (requires token verification)
 router.put('/user/profile', verifyTokenMiddleware, updateProfile);
 
-// 🗑 Delete user account (self or admin)
-router.delete('/user', verifyTokenMiddleware, deleteUser);
+// 🗑 Delete user account (Admin only)
+router.delete('/user', verifyFirebaseToken, isAdmin, deleteUser);
 
 // 🔐 Password Reset Routes
 // Send password reset email

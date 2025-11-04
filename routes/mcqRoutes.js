@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const mcqController = require('../controllers/mcqController');
-const { verifyFirebaseToken: authenticateToken, optionalAuth } = require('../middleware/auth');
+const { verifyFirebaseToken: authenticateToken, isAdmin, optionalAuth } = require('../middleware/auth');
 
 // Public routes (no authentication required)
 router.get('/categories', mcqController.getCategories);
@@ -26,21 +26,21 @@ router.post('/questions/:questionId/reviews', mcqController.createQuestionReview
 router.post('/questions/:questionId/reviews/:reviewId/like', mcqController.likeReview);
 router.delete('/questions/:questionId/reviews/:reviewId', mcqController.deleteReview);
 router.post('/questions/:questionId/ai-assist', mcqController.getAIAssistance);
-router.get('/admin/reviews', authenticateToken, mcqController.getAllReviews); // Admin view
-router.put('/admin/reviews/:reviewId/respond', authenticateToken, mcqController.respondToReview); // Admin response
+router.get('/admin/reviews', authenticateToken, isAdmin, mcqController.getAllReviews); // Admin view
+router.put('/admin/reviews/:reviewId/respond', authenticateToken, isAdmin, mcqController.respondToReview); // Admin response
 
 // Category management routes (Admin only)
-router.post('/categories/create', authenticateToken, mcqController.createCategory);
-router.get('/categories/metadata', authenticateToken, mcqController.getAllCategoryMetadata);
-router.put('/categories/:id', authenticateToken, mcqController.updateCategory);
-router.delete('/categories/:id', authenticateToken, mcqController.deleteCategory);
+router.post('/categories/create', authenticateToken, isAdmin, mcqController.createCategory);
+router.get('/categories/metadata', authenticateToken, isAdmin, mcqController.getAllCategoryMetadata);
+router.put('/categories/:id', authenticateToken, isAdmin, mcqController.updateCategory);
+router.delete('/categories/:id', authenticateToken, isAdmin, mcqController.deleteCategory);
 
-// Admin routes (protected) - Require authentication for management
-router.get('/admin/all', authenticateToken, mcqController.getAdminMCQs); // ADMIN - Returns full MCQ data with pagination
-router.post('/create', authenticateToken, mcqController.createMCQ);
-router.post('/bulk-import', authenticateToken, mcqController.bulkImportMCQs);
+// Admin routes (protected) - Require authentication and admin role for management
+router.get('/admin/all', authenticateToken, isAdmin, mcqController.getAdminMCQs); // ADMIN - Returns full MCQ data with pagination
+router.post('/create', authenticateToken, isAdmin, mcqController.createMCQ);
+router.post('/bulk-import', authenticateToken, isAdmin, mcqController.bulkImportMCQs);
 // IMPORTANT: These generic /:id routes MUST be last to avoid conflicts
-router.put('/:id', authenticateToken, mcqController.updateMCQ);
-router.delete('/:id', authenticateToken, mcqController.deleteMCQ);
+router.put('/:id', authenticateToken, isAdmin, mcqController.updateMCQ);
+router.delete('/:id', authenticateToken, isAdmin, mcqController.deleteMCQ);
 
 module.exports = router;

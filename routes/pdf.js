@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { multerUpload } = require('../config/cloudinary');
 const verifyToken = require('../middleware/verifyToken');
+const { verifyFirebaseToken, isAdmin } = require('../middleware/auth');
 const { uploadLimiter } = require('../middleware/rateLimiter');
 
 const {
@@ -39,11 +40,11 @@ const handleUpload = (req, res, next) => {
 
 // Routes
 
-// Upload new PDF file (with rate limiting and auth)
-router.post('/upload', uploadLimiter, verifyToken, handleUpload, uploadPdf);
+// Upload new PDF file (admin only, with rate limiting and auth)
+router.post('/upload', uploadLimiter, verifyFirebaseToken, isAdmin, handleUpload, uploadPdf);
 
-// Upload PDF from Google Drive URL (with rate limiting and auth)
-router.post('/upload-url', uploadLimiter, verifyToken, uploadPdfFromUrl);
+// Upload PDF from Google Drive URL (admin only, with rate limiting and auth)
+router.post('/upload-url', uploadLimiter, verifyFirebaseToken, isAdmin, uploadPdfFromUrl);
 
 // Get user's own PDFs (protected)
 router.post('/user/pdfs', getUserPdfs);
@@ -60,10 +61,10 @@ router.get('/semester/:semester', getPdfsBySemester);
 // Get PDF by ID
 router.get('/:id', getPdfById);
 
-// Update existing PDF (protected, with rate limiting)
-router.put('/:id', uploadLimiter, verifyToken, handleUpload, updatePdf);
+// Update existing PDF (admin only, with rate limiting)
+router.put('/:id', uploadLimiter, verifyFirebaseToken, isAdmin, handleUpload, updatePdf);
 
-// Delete a PDF (protected)
-router.delete('/:id', verifyToken, deletePdf);
+// Delete a PDF (admin only)
+router.delete('/:id', verifyFirebaseToken, isAdmin, deletePdf);
 
 module.exports = router;

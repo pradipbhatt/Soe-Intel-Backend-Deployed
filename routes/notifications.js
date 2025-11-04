@@ -1,7 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const notificationController = require('../controllers/notificationController');
-const { verifyFirebaseToken } = require('../middleware/auth');
+const { verifyFirebaseToken, isAdmin } = require('../middleware/auth');
+
+// Admin: Broadcast notification to all students
+router.post('/broadcast', verifyFirebaseToken, isAdmin, notificationController.broadcastNotification);
 
 // Get all notifications (with pagination)
 router.get('/', verifyFirebaseToken, notificationController.getNotifications);

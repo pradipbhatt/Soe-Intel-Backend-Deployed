@@ -19,7 +19,7 @@ const notificationSchema = new mongoose.Schema({
   },
   type: { 
     type: String, 
-    enum: ['connection_request', 'connection_accepted', 'connection_declined', 'new_message', 'new_pdf', 'admin', 'milestone', 'system', 'study_reminder'],
+    enum: ['connection_request', 'connection_accepted', 'connection_declined', 'new_message', 'new_pdf', 'new_notes', 'new_mcq', 'admin', 'admin_announcement', 'milestone', 'system', 'study_reminder'],
     required: true,
     index: true
   },
