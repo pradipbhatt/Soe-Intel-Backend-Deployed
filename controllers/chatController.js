@@ -432,6 +432,96 @@ exports.deleteConversation = async (req, res) => {
   }
 };
 
+// Delete/Unsend a message
+exports.deleteMessage = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { conversationId, messageId } = req.params;
+
+    // Find the message
+    const message = await Message.findById(messageId);
+    
+    if (!message) {
+      return res.status(404).json({ message: 'Message not found' });
+    }
+
+    // Check if user is the sender
+    if (message.sender.toString() !== userId.toString()) {
+      return res.status(403).json({ message: 'You can only delete your own messages' });
+    }
+
+    // Check if message belongs to this conversation
+    if (message.conversation.toString() !== conversationId) {
+      return res.status(400).json({ message: 'Message does not belong to this conversation' });
+    }
+
+    // Delete the message
+    await Message.findByIdAndDelete(messageId);
+
+    // Emit socket event to all users in conversation
+    const io = req.app.get('io');
+    if (io) {
+      io.to(conversationId).emit('chat:message_deleted', {
+        conversationId,
+        messageId,
+        deletedBy: userId
+      });
+    }
+
+    res.json({ 
+      success: true,
+      message: 'Message deleted successfully',
+      messageId 
+    });
+  } catch (err) {
+    console.error('Delete message error:', err);
+    res.status(500).json({ message: 'Failed to delete message' });
+  }
+};
+
+// Search messages in a conversation
+exports.searchMessages = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { conversationId } = req.params;
+    const { query, limit = 50 } = req.query;
+
+    if (!query || !query.trim()) {
+      return res.status(400).json({ message: 'Search query is required' });
+    }
+
+    // Check if user is member of conversation
+    const conversation = await Conversation.findById(conversationId);
+    if (!conversation) {
+      return res.status(404).json({ message: 'Conversation not found' });
+    }
+
+    const isMember = conversation.members.some(m => m.toString() === userId.toString());
+    if (!isMember) {
+      return res.status(403).json({ message: 'Not authorized to search this conversation' });
+    }
+
+    // Search messages using regex (case-insensitive)
+    const messages = await Message.find({
+      conversation: conversationId,
+      body: { $regex: query, $options: 'i' }
+    })
+    .sort({ createdAt: -1 })
+    .limit(parseInt(limit))
+    .populate('sender', 'uid displayName email photoURL');
+
+    res.json({
+      success: true,
+      count: messages.length,
+      query: query,
+      messages: messages
+    });
+  } catch (err) {
+    console.error('Search messages error:', err);
+    res.status(500).json({ message: 'Failed to search messages' });
+  }
+};
+
 module.exports = {
   getOrCreateDirectConversation: exports.getOrCreateDirectConversation,
   createGroup: exports.createGroup,
@@ -443,5 +533,7 @@ module.exports = {
   leaveGroup: exports.leaveGroup,
   joinGroup: exports.joinGroup,
   deleteGroup: exports.deleteGroup,
-  deleteConversation: exports.deleteConversation
+  deleteConversation: exports.deleteConversation,
+  deleteMessage: exports.deleteMessage,
+  searchMessages: exports.searchMessages
 };

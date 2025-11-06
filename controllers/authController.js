@@ -283,12 +283,18 @@ module.exports = {
   // New: Reference-style endpoints
   googleAuth: async (req, res) => {
     try {
-      const { idToken, name } = req.body;
+      console.log('🔵 Backend: Google auth request received');
+      const { idToken, name, email: requestEmail } = req.body;
+      console.log('📦 Backend: Request data:', { hasToken: !!idToken, name, email: requestEmail });
       
       // Try token verification with fallback
       let decodedToken;
       try {
+        console.log('🔐 Backend: Verifying Firebase token...');
         decodedToken = await admin.auth().verifyIdToken(idToken);
+        console.log('✅ Backend: Token verified successfully');
+        console.log('👤 Backend: Decoded token UID:', decodedToken.uid);
+        console.log('📧 Backend: Decoded token email:', decodedToken.email);
       } catch (error) {
         if (process.env.DEV_AUTH_BYPASS === '1') {
           console.warn('⚠️  Firebase unavailable, using dev bypass mode');
@@ -299,6 +305,7 @@ module.exports = {
             picture: ''
           };
         } else {
+          console.error('❌ Backend: Token verification failed:', error.message);
           throw error;
         }
       }
@@ -308,8 +315,10 @@ module.exports = {
       // Try MongoDB with error handling
       let user;
       try {
+        console.log('🔍 Backend: Looking up user in database...');
         user = await User.findOne({ uid });
         if (!user) {
+          console.log('➕ Backend: User not found, creating new user...');
           user = await User.create({
             uid,
             displayName: name || decodedToken.name || (email ? email.split('@')[0] : 'User'),
@@ -317,7 +326,11 @@ module.exports = {
             photoURL: picture || '',
             role: 'student' // Default role for new users
           });
+          console.log('✅ Backend: New user created with ID:', user._id);
+        } else {
+          console.log('✅ Backend: Existing user found with ID:', user._id);
         }
+        console.log('👤 Backend: User role:', user.role);
       } catch (dbError) {
         if (dbError.message.includes('buffering timed out') || process.env.DEV_AUTH_BYPASS === '1') {
           console.warn('⚠️  MongoDB unavailable, using mock user');
@@ -330,22 +343,32 @@ module.exports = {
             role: 'student'
           };
         } else {
+          console.error('❌ Backend: Database error:', dbError.message);
           throw dbError;
         }
       }
 
+      console.log('🎉 Backend: Google authentication successful');
       return res.status(200).json({ message: 'User authenticated', user });
     } catch (error) {
-      console.error('Google auth error:', error);
+      console.error('❌ Backend: Google auth error:', error);
       return res.status(401).json({ message: 'Authentication failed', error: error.message });
     }
   },
 
   emailAuth: async (req, res) => {
     try {
+      console.log('📧 Backend: Email auth request received');
       const { idToken, name } = req.body;
+      console.log('📦 Backend: Request data:', { hasToken: !!idToken, name });
+      
+      console.log('🔐 Backend: Verifying Firebase token...');
       const decodedToken = await admin.auth().verifyIdToken(idToken);
+      console.log('✅ Backend: Token verified successfully');
+      
       const uid = decodedToken.uid;
+      console.log('👤 Backend: User UID:', uid);
+      console.log('📧 Backend: User email:', decodedToken.email);
 
       const userData = {
         uid,
@@ -354,17 +377,26 @@ module.exports = {
         photoURL: decodedToken.picture || ''
       };
 
+      console.log('🔍 Backend: Looking up user in database...');
       let user = await User.findOne({ uid });
       if (!user) {
+        console.log('➕ Backend: Creating new user...');
         user = new User(userData);
         await user.save();
+        console.log('✅ Backend: New user created with ID:', user._id);
       } else {
-        if (name) user.displayName = name;
-        await user.save();
+        console.log('✅ Backend: Existing user found with ID:', user._id);
+        if (name) {
+          console.log('📝 Backend: Updating user display name...');
+          user.displayName = name;
+          await user.save();
+        }
       }
+      console.log('👤 Backend: User role:', user.role);
+      console.log('🎉 Backend: Email authentication successful');
       return res.status(200).json({ user });
     } catch (error) {
-      console.error('Email auth error:', error);
+      console.error('❌ Backend: Email auth error:', error);
       return res.status(500).json({ message: 'Authentication failed', error });
     }
   },

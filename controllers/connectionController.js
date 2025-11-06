@@ -5,9 +5,12 @@ const Notification = require('../models/Notification');
 // List users with pagination and search
 exports.listUsers = async (req, res) => {
   try {
-    const { q = '', limit = 20, cursor } = req.query;
+    const { q = '', limit = 20, cursor, sortBy = 'recent' } = req.query;
+    // ⚠️ SECURITY: Enforce max limit of 100 per request to prevent abuse
     const pageSize = Math.min(parseInt(limit, 10) || 20, 100);
     const filter = {};
+    
+    console.log(`📄 Fetching users: limit=${pageSize}, cursor=${cursor}, sortBy=${sortBy}`);
     
     if (q) {
       filter.$or = [
@@ -17,23 +20,38 @@ exports.listUsers = async (req, res) => {
     }
     
     if (cursor) {
-      filter._id = { $gt: cursor };
+      // For cursor-based pagination, filter based on sort direction
+      if (sortBy === 'recent') {
+        filter._id = { $lt: cursor }; // Less than for descending
+      } else {
+        filter._id = { $gt: cursor }; // Greater than for ascending
+      }
     }
     
-    const sort = q ? { _id: 1 } : { displayName: 1, email: 1 };
+    // Determine sort order
+    let sort;
+    if (sortBy === 'recent') {
+      sort = { _id: -1 }; // Newest first (descending ObjectId)
+    } else if (sortBy === 'name') {
+      sort = { displayName: 1, email: 1 }; // Alphabetical
+    } else {
+      sort = { _id: -1 }; // Default to newest
+    }
+    
     const items = await User.find(filter)
-      .select('displayName email photoURL uid role')
+      .select('displayName email photoURL uid role department batch semester')
       .sort(sort)
-      .limit(pageSize + 1)
+      .limit(pageSize + 1) // Fetch one extra to check if more exist
       .lean();
 
     const hasMore = items.length > pageSize;
     const slice = hasMore ? items.slice(0, pageSize) : items;
     const nextCursor = hasMore ? slice[slice.length - 1]._id : null;
     
+    console.log(`✅ Returned ${slice.length} users, hasMore=${hasMore}`);
     res.json({ items: slice, nextCursor, count: slice.length });
   } catch (e) {
-    console.error(e);
+    console.error('❌ listUsers error:', e);
     res.status(500).json({ message: 'Failed to list users' });
   }
 };
@@ -148,6 +166,32 @@ exports.respondRequest = async (req, res) => {
     else return res.status(400).json({ message: 'Invalid action' });
     
     await conn.save();
+    
+    // Delete the original connection request notification for the recipient
+    try {
+      console.log('🗑️  Deleting connection request notification...');
+      const deletedNotification = await Notification.findOneAndDelete({
+        userId: userId,
+        type: 'connection_request',
+        'data.requestId': requestId
+      });
+      
+      if (deletedNotification) {
+        console.log('✅ Connection request notification deleted:', deletedNotification._id);
+        
+        // Emit socket event to remove notification from UI in real-time
+        const io = req.app.get('io');
+        if (io) {
+          io.to(userId.toString()).emit('notification:deleted', {
+            notificationId: deletedNotification._id.toString()
+          });
+        }
+      } else {
+        console.log('ℹ️  No matching notification found to delete');
+      }
+    } catch (error) {
+      console.error('❌ Failed to delete notification:', error);
+    }
     
     // Emit socket event
     try {
@@ -313,6 +357,30 @@ exports.withdrawRequest = async (req, res) => {
     }
 
     await conn.deleteOne();
+    
+    // Delete the connection request notification for the recipient
+    try {
+      console.log('🗑️  Deleting connection request notification after withdrawal...');
+      const deletedNotification = await Notification.findOneAndDelete({
+        userId: conn.recipient,
+        type: 'connection_request',
+        'data.requestId': requestId
+      });
+      
+      if (deletedNotification) {
+        console.log('✅ Notification deleted after request withdrawal:', deletedNotification._id);
+        
+        // Emit socket event to remove notification from recipient's UI
+        const io = req.app.get('io');
+        if (io) {
+          io.to(conn.recipient.toString()).emit('notification:deleted', {
+            notificationId: deletedNotification._id.toString()
+          });
+        }
+      }
+    } catch (error) {
+      console.error('❌ Failed to delete notification on withdrawal:', error);
+    }
 
     try {
       const io = req.app.get('io');

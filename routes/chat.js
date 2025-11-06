@@ -36,4 +36,10 @@ router.delete('/conversations/:conversationId/group', verifyFirebaseToken, chatC
 // Delete conversation (DM only)
 router.delete('/conversations/:conversationId', verifyFirebaseToken, chatController.deleteConversation);
 
+// Delete/Unsend a specific message
+router.delete('/conversations/:conversationId/messages/:messageId', verifyFirebaseToken, chatController.deleteMessage);
+
+// Search messages in a conversation
+router.get('/conversations/:conversationId/search', verifyFirebaseToken, chatController.searchMessages);
+
 module.exports = router;
