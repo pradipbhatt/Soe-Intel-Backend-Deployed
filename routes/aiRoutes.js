@@ -44,9 +44,9 @@ router.post('/chat', async (req, res) => {
     }
 
     // Generate AI response using Google Gemini
-    // Use gemini-2.0-flash which is available in v1beta API
+    // Use gemini-1.5-flash which is the stable version
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.0-flash",
+      model: "gemini-1.5-flash",
       generationConfig: {
         temperature: 0.7,
         maxOutputTokens: 1000,
@@ -101,7 +101,7 @@ Provide a clear explanation that:
 
 Keep the explanation under 150 words.`;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const explanation = response.text();
@@ -148,7 +148,7 @@ Requirements:
 
 Format: Return only the 5 numbered tips, nothing else.`;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();

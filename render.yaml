@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: soe-intel-backend
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 18.18.0
+      - key: NODE_ENV
+        value: production
+      - key: DEV_MODE
+        value: 0
+    healthCheckPath: /health
+    autoDeploy: true
