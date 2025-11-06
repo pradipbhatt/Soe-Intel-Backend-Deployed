@@ -151,19 +151,19 @@ Authorization: Bearer <firebase_id_token>
 
 **Health Check:**
 ```bash
-curl http://localhost:5000/health
+curl https://soe-intel-backend-deployed.onrender.com/health
 ```
 
 **Login (after getting Firebase token):**
 ```bash
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST https://soe-intel-backend-deployed.onrender.com/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"idToken": "your_firebase_token_here"}'
 ```
 
 **Get Profile:**
 ```bash
-curl http://localhost:5000/api/auth/me \
+curl https://soe-intel-backend-deployed.onrender.com/api/auth/me \
   -H "Authorization: Bearer your_firebase_token_here"
 ```
 

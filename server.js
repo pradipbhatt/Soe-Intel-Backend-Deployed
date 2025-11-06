@@ -223,6 +223,7 @@ app.use('/api/testimonials', require('./routes/testimonials'));
 app.use('/api/connections', require('./routes/connections'));
 app.use('/api/chat', require('./routes/chat'));
 app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/ai', require('./routes/aiRoutes'));
 
 // Root Route
 app.get('/', (req, res) => {
@@ -239,7 +240,8 @@ app.get('/', (req, res) => {
       testimonials: '/api/testimonials',
       connections: '/api/connections',
       chat: '/api/chat',
-      notifications: '/api/notifications'
+      notifications: '/api/notifications',
+      ai: '/api/ai'
     }
   });
 });
