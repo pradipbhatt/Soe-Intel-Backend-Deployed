@@ -20,6 +20,9 @@ router.post('/quiz/session/:sessionId/submit', mcqController.submitSecureQuiz);
 router.get('/quiz', authenticateToken, mcqController.getQuizMCQs);
 router.post('/submit', authenticateToken, mcqController.submitQuiz);
 
+// Offline download route - Includes all data (answers + explanations) for offline use
+router.get('/quiz/offline-download', authenticateToken, mcqController.getOfflineQuizMCQs);
+
 // Question Reviews & Issue Reporting (Public) - MUST BE BEFORE /:id routes
 router.get('/questions/:questionId/reviews', mcqController.getQuestionReviews);
 router.post('/questions/:questionId/reviews', mcqController.createQuestionReview);

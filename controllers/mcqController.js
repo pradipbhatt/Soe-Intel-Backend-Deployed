@@ -207,6 +207,43 @@ exports.getQuizMCQs = async (req, res) => {
   }
 };
 
+// 📥 Get MCQs for offline download - Authenticated users only
+// NOTE: Includes correct answers and explanations for offline use
+exports.getOfflineQuizMCQs = async (req, res) => {
+  try {
+    const { count, category, subcategory, difficulty } = req.query;
+
+    const query = { isActive: true };
+
+    if (category) query.category = category;
+    if (subcategory) query.subcategory = subcategory;
+    if (difficulty) query.difficulty = difficulty;
+
+    let mcqs;
+
+    // If count is not provided, fetch ALL questions
+    if (!count) {
+      mcqs = await MCQ.find(query)
+        .sort({ createdAt: -1 });
+    } else {
+      // Use random sampling for specific count
+      mcqs = await MCQ.aggregate([
+        { $match: query },
+        { $sample: { size: parseInt(count) } }
+      ]);
+    }
+
+    // ⚠️ INCLUDES correctOptionId and explanation for offline use
+    res.status(200).json({
+      mcqs,
+      count: mcqs.length
+    });
+  } catch (error) {
+    console.error('Error fetching offline quiz MCQs:', error);
+    res.status(500).json({ message: 'Failed to fetch offline quiz MCQs' });
+  }
+};
+
 // 🔍 Get single MCQ by ID
 // SECURITY: NEVER exposes correct answers - use quiz submission endpoints instead
 exports.getMCQById = async (req, res) => {
