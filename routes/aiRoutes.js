@@ -36,17 +36,22 @@ router.post('/chat', async (req, res) => {
 
     // Check if API key is available
     if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === '') {
-      console.log('No Gemini API key found, using fallback');
-      return res.json({ 
-        response: getFallbackChatResponse(message, context),
-        fallback: true
+      console.error('❌ GEMINI_API_KEY not found in environment variables');
+      return res.status(500).json({ 
+        error: 'Gemini API key not configured',
+        details: 'GEMINI_API_KEY environment variable is missing',
+        fallback: true,
+        response: getFallbackChatResponse(message, context)
       });
     }
 
+    console.log('✅ Gemini API key found, attempting to generate response...');
+    console.log('📝 Using model: gemini-2.0-flash');
+
     // Generate AI response using Google Gemini
-    // Use gemini-1.5-flash which is the stable version
+    // Use gemini-2.0-flash - confirmed working model
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-1.5-flash",
+      model: "gemini-2.0-flash",
       generationConfig: {
         temperature: 0.7,
         maxOutputTokens: 1000,
@@ -63,12 +68,17 @@ router.post('/chat', async (req, res) => {
     });
 
   } catch (error) {
-    console.error('AI Chat Error:', error);
+    console.error('❌ AI Chat Error:', error.message);
+    console.error('Error details:', error);
     
-    // Return fallback response if AI fails
+    // Return detailed error message
     res.status(500).json({ 
-      response: getFallbackChatResponse(req.body.message, req.body.context),
-      fallback: true
+      error: 'Gemini API request failed',
+      details: error.message || 'Unknown error occurred',
+      errorType: error.name || 'Error',
+      statusCode: error.status || error.statusCode || 500,
+      fallback: true,
+      response: getFallbackChatResponse(req.body.message, req.body.context)
     });
   }
 });
@@ -101,7 +111,7 @@ Provide a clear explanation that:
 
 Keep the explanation under 150 words.`;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const explanation = response.text();
@@ -112,10 +122,14 @@ Keep the explanation under 150 words.`;
     });
 
   } catch (error) {
-    console.error('AI Explanation Error:', error);
+    console.error('❌ AI Explanation Error:', error.message);
+    console.error('Error details:', error);
     res.status(500).json({ 
-      explanation: 'The correct answer demonstrates an important concept. Review the question and think about why this answer makes the most sense in this context.',
-      fallback: true
+      error: 'Gemini API request failed',
+      details: error.message || 'Unknown error occurred',
+      errorType: error.name || 'Error',
+      fallback: true,
+      explanation: 'The correct answer demonstrates an important concept. Review the question and think about why this answer makes the most sense in this context.'
     });
   }
 });
@@ -148,7 +162,7 @@ Requirements:
 
 Format: Return only the 5 numbered tips, nothing else.`;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
@@ -178,16 +192,20 @@ Format: Return only the 5 numbered tips, nothing else.`;
     });
 
   } catch (error) {
-    console.error('AI Study Tips Error:', error);
+    console.error('❌ AI Study Tips Error:', error.message);
+    console.error('Error details:', error);
     res.status(500).json({ 
+      error: 'Gemini API request failed',
+      details: error.message || 'Unknown error occurred',
+      errorType: error.name || 'Error',
+      fallback: true,
       tips: [
         'Review questions you got wrong carefully',
         'Practice regularly to improve retention',
         'Focus on understanding concepts, not just memorization',
         'Take short breaks between study sessions',
         'Use various learning methods (reading, videos, practice)'
-      ],
-      fallback: true
+      ]
     });
   }
 });

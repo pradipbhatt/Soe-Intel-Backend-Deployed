@@ -1204,7 +1204,18 @@ Difficulty: ${question.difficulty}
     `.trim();
     
     // Call Gemini API
-    const GEMINI_API_KEY = "AIzaSyDkyIewCb0Sd_atVD9yq2hIfkwVnBOcZMQ";
+    const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+    
+    if (!GEMINI_API_KEY) {
+      console.error('❌ GEMINI_API_KEY not found in environment variables');
+      return res.status(500).json({ 
+        error: 'Gemini API key not configured',
+        details: 'GEMINI_API_KEY environment variable is missing',
+        message: 'AI assistance is currently unavailable'
+      });
+    }
+    
+    console.log('✅ Gemini API key found');
     
     const prompt = `You are a helpful educational assistant. Based on the following MCQ question context, answer the user's query in a clear, educational manner.
 
@@ -1246,10 +1257,10 @@ Where:
 
 Now provide a well-formatted, educational answer following these guidelines.`;
 
-    console.log('🚀 Calling Gemini API...');
+    console.log('🚀 Calling Gemini API with model: gemini-2.0-flash');
     
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1268,8 +1279,10 @@ Now provide a well-formatted, educational answer following these guidelines.`;
     );
     
     if (!response.ok) {
+      const errorData = await response.text();
       console.error('❌ Gemini API error:', response.status, response.statusText);
-      throw new Error('Failed to generate AI response');
+      console.error('Error response:', errorData);
+      throw new Error(`Gemini API error (${response.status}): ${response.statusText}. ${errorData}`);
     }
     
     console.log('✅ Gemini API response received');
