@@ -95,6 +95,62 @@ io.on('connection', (socket) => {
     });
   });
 
+  // ==================== AUDIO CALL HANDLERS ====================
+  
+  // Initiate call
+  socket.on('call:initiate', (data) => {
+    console.log(`📞 Call initiated from ${data.from} to ${data.to}`);
+    io.to(data.to).emit('call:incoming', {
+      from: data.from,
+      fromName: data.fromName,
+      fromPhoto: data.fromPhoto,
+      offer: data.offer
+    });
+    // Also send the offer
+    io.to(data.to).emit('call:offer', {
+      from: data.from,
+      offer: data.offer
+    });
+  });
+
+  // Accept call
+  socket.on('call:accept', (data) => {
+    console.log(`✅ Call accepted by ${data.from}, notifying ${data.to}`);
+    io.to(data.to).emit('call:accepted', {
+      from: data.from
+    });
+  });
+
+  // Reject call
+  socket.on('call:reject', (data) => {
+    console.log(`❌ Call rejected by sender, notifying ${data.to}`);
+    io.to(data.to).emit('call:rejected', {});
+  });
+
+  // End call
+  socket.on('call:end', (data) => {
+    console.log(`📴 Call ended, notifying ${data.to}`);
+    io.to(data.to).emit('call:ended', {});
+  });
+
+  // ICE candidates exchange
+  socket.on('call:ice-candidate', (data) => {
+    console.log(`🧊 ICE candidate from sender to ${data.to}`);
+    io.to(data.to).emit('call:ice-candidate', {
+      candidate: data.candidate
+    });
+  });
+
+  // Answer call
+  socket.on('call:answer', (data) => {
+    console.log(`📨 Call answer from sender to ${data.to}`);
+    io.to(data.to).emit('call:answer', {
+      answer: data.answer
+    });
+  });
+
+  // ==================== END AUDIO CALL HANDLERS ====================
+
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);
   });
@@ -171,10 +227,14 @@ app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
   } else {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    // For requests without origin (like same-origin or server-to-server), 
+    // set a default allowed origin instead of '*' when credentials are enabled
+    const defaultOrigin = process.env.FRONTEND_URL || 'http://localhost:3000';
+    res.setHeader('Access-Control-Allow-Origin', defaultOrigin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
   }
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, x-auth-token, x-access-token');
   res.setHeader('Access-Control-Expose-Headers', 'Content-Range, X-Content-Range, Set-Cookie');
@@ -224,6 +284,7 @@ app.use('/api/connections', require('./routes/connections'));
 app.use('/api/chat', require('./routes/chat'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/ai', require('./routes/aiRoutes'));
+app.use('/api/encryption', require('./routes/encryption')); // E2E Encryption key management
 
 // Root Route
 app.get('/', (req, res) => {

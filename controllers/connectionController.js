@@ -129,14 +129,18 @@ exports.listRequests = async (req, res) => {
     const incoming = await Connection.find({ 
       recipient: userId, 
       status: 'pending' 
-    }).populate('requester', 'displayName photoURL email');
+    }).populate('requester', 'displayName photoURL email uid');
     
     const outgoing = await Connection.find({ 
       requester: userId, 
       status: 'pending' 
-    }).populate('recipient', 'displayName photoURL email');
+    }).populate('recipient', 'displayName photoURL email uid');
     
-    res.json({ incoming, outgoing });
+    // Filter out requests with null users (deleted accounts)
+    const validIncoming = incoming.filter(req => req.requester);
+    const validOutgoing = outgoing.filter(req => req.recipient);
+    
+    res.json({ incoming: validIncoming, outgoing: validOutgoing });
   } catch (e) {
     console.error(e);
     res.status(500).json({ message: 'Failed to list requests' });
@@ -285,9 +289,12 @@ exports.listConnections = async (req, res) => {
         .limit(pageSize + 1)
         .lean();
 
-      const hasMore = items.length > pageSize;
-      const slice = hasMore ? items.slice(0, pageSize) : items;
-      const nextCursor = hasMore ? slice[slice.length - 1]._id : null;
+      // Filter out connections with null requester or recipient (deleted users)
+      const validItems = items.filter(item => item.requester && item.recipient);
+      
+      const hasMore = validItems.length > pageSize;
+      const slice = hasMore ? validItems.slice(0, pageSize) : validItems;
+      const nextCursor = hasMore && slice.length > 0 ? slice[slice.length - 1]._id : null;
       return res.json({ items: slice, nextCursor });
     }
 
@@ -295,9 +302,12 @@ exports.listConnections = async (req, res) => {
     const conns = await Connection.find({
       status: 'accepted',
       $or: [{ requester: userId }, { recipient: userId }]
-    }).populate('requester recipient', 'displayName photoURL email');
+    }).populate('requester recipient', 'displayName photoURL email uid');
     
-    res.json(conns);
+    // Filter out connections where requester or recipient is null (deleted users)
+    const validConns = conns.filter(conn => conn.requester && conn.recipient);
+    
+    res.json(validConns);
   } catch (e) {
     console.error(e);
     res.status(500).json({ message: 'Failed to list connections' });

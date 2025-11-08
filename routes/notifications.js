@@ -18,13 +18,13 @@ router.put('/:notificationId/read', verifyFirebaseToken, notificationController.
 // Mark all notifications as read
 router.put('/mark-all-read', verifyFirebaseToken, notificationController.markAllAsRead);
 
-// Delete a notification
-router.delete('/:notificationId', verifyFirebaseToken, notificationController.deleteNotification);
-
-// Clear all read notifications
+// Clear all read notifications (must be before /:notificationId)
 router.delete('/clear-read', verifyFirebaseToken, notificationController.clearReadNotifications);
 
-// Clear all notifications
+// Clear all notifications (must be before /:notificationId)
 router.delete('/clear-all', verifyFirebaseToken, notificationController.clearAllNotifications);
+
+// Delete a notification
+router.delete('/:notificationId', verifyFirebaseToken, notificationController.deleteNotification);
 
 module.exports = router;

@@ -73,6 +73,13 @@ const userSchema = new mongoose.Schema({
     default: 0
   },
   
+  // End-to-End Encryption: Public key for E2E encrypted messaging
+  publicKey: {
+    type: String,
+    default: null,
+    select: true // Always include in queries for encryption
+  },
+  
   createdAt: {
     type: Date,
     default: Date.now
