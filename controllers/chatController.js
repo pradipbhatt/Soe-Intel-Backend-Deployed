@@ -522,6 +522,51 @@ exports.searchMessages = async (req, res) => {
   }
 };
 
+// Get friends list for chat sidebar
+exports.getFriendsList = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const Connection = require('../models/Connection');
+    
+    // Get all accepted connections
+    const connections = await Connection.find({
+      status: 'accepted',
+      $or: [{ requester: userId }, { recipient: userId }]
+    })
+    .populate('requester', 'uid displayName email photoURL')
+    .populate('recipient', 'uid displayName email photoURL')
+    .lean();
+    
+    // Filter out null users and extract the friend (other user)
+    const friends = connections
+      .filter(conn => conn.requester && conn.recipient)
+      .map(conn => {
+        // Return the other user (not the current user)
+        const friend = conn.requester._id.toString() === userId.toString() 
+          ? conn.recipient 
+          : conn.requester;
+        
+        return {
+          _id: friend._id,
+          uid: friend.uid,
+          displayName: friend.displayName,
+          email: friend.email,
+          photoURL: friend.photoURL,
+          connectionId: conn._id
+        };
+      });
+    
+    res.json({
+      success: true,
+      count: friends.length,
+      friends: friends
+    });
+  } catch (err) {
+    console.error('Get friends list error:', err);
+    res.status(500).json({ message: 'Failed to get friends list' });
+  }
+};
+
 module.exports = {
   getOrCreateDirectConversation: exports.getOrCreateDirectConversation,
   createGroup: exports.createGroup,
@@ -535,5 +580,6 @@ module.exports = {
   deleteGroup: exports.deleteGroup,
   deleteConversation: exports.deleteConversation,
   deleteMessage: exports.deleteMessage,
-  searchMessages: exports.searchMessages
+  searchMessages: exports.searchMessages,
+  getFriendsList: exports.getFriendsList
 };

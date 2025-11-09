@@ -42,4 +42,7 @@ router.delete('/conversations/:conversationId/messages/:messageId', verifyFireba
 // Search messages in a conversation
 router.get('/conversations/:conversationId/search', verifyFirebaseToken, chatController.searchMessages);
 
+// Get friends list for chat sidebar
+router.get('/friends', verifyFirebaseToken, chatController.getFriendsList);
+
 module.exports = router;
