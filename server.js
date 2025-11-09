@@ -62,6 +62,9 @@ const io = new Server(server, {
 // Store io instance in app for use in controllers
 app.set('io', io);
 
+// Map to track user socket connections for audio calls
+const userSockets = new Map(); // userId -> socketId
+
 // Socket.IO connection handling
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id);
@@ -69,8 +72,9 @@ io.on('connection', (socket) => {
   // Join user to their own room (for personal notifications)
   socket.on('user:join', (userId) => {
     socket.userId = userId; // Store userId on socket for typing events
+    userSockets.set(userId.toString(), socket.id); // Track socket ID for audio calls
     socket.join(userId.toString());
-    console.log(`User ${userId} joined their room`);
+    console.log(`User ${userId} joined their room, socket: ${socket.id}`);
   });
 
   // Join conversation room
@@ -99,60 +103,106 @@ io.on('connection', (socket) => {
   
   // Initiate call
   socket.on('call:initiate', (data) => {
-    console.log(`📞 Call initiated from ${data.from} to ${data.to}`);
-    io.to(data.to).emit('call:incoming', {
-      from: data.from,
-      fromName: data.fromName,
-      fromPhoto: data.fromPhoto,
-      offer: data.offer
-    });
-    // Also send the offer
-    io.to(data.to).emit('call:offer', {
-      from: data.from,
-      offer: data.offer
-    });
+    const { to, from, fromName, fromPhoto, offer } = data;
+    const recipientSocketId = userSockets.get(to.toString());
+    
+    console.log(`📞 Call initiated from ${from} to ${to}`);
+    console.log(`   Recipient socket ID: ${recipientSocketId}`);
+    console.log(`   Has offer: ${!!offer}`);
+    
+    if (recipientSocketId) {
+      // ⚠️ CRITICAL: Must include the offer for WebRTC to work!
+      io.to(recipientSocketId).emit('call:incoming', {
+        from,
+        fromName,
+        fromPhoto,
+        offer  // Frontend needs this to establish peer connection
+      });
+      console.log(`✅ Call incoming event sent to ${to}`);
+    } else {
+      console.warn(`❌ User ${to} not connected (no socket found)`);
+      socket.emit('call:user-unavailable', { userId: to });
+    }
   });
 
-  // Accept call
-  socket.on('call:accept', (data) => {
-    console.log(`✅ Call accepted by ${data.from}, notifying ${data.to}`);
-    io.to(data.to).emit('call:accepted', {
-      from: data.from
-    });
+  // Answer call (send WebRTC answer)
+  socket.on('call:answer', (data) => {
+    const { to, answer } = data;
+    const callerSocketId = userSockets.get(to.toString());
+    
+    console.log(`📨 Call answer from ${socket.userId} to ${to}`);
+    
+    if (callerSocketId) {
+      io.to(callerSocketId).emit('call:answer', { answer });
+      console.log(`✅ Answer sent to ${to}`);
+    } else {
+      console.warn(`❌ Caller ${to} not connected`);
+    }
+  });
+  
+  // Accept call (notification that call was accepted)
+  socket.on('call:accepted', (data) => {
+    const { to, from } = data;
+    const callerSocketId = userSockets.get(to.toString());
+    
+    console.log(`✅ Call accepted by ${from}, notifying ${to}`);
+    
+    if (callerSocketId) {
+      io.to(callerSocketId).emit('call:accepted', { from });
+    }
   });
 
   // Reject call
-  socket.on('call:reject', (data) => {
-    console.log(`❌ Call rejected by sender, notifying ${data.to}`);
-    io.to(data.to).emit('call:rejected', {});
+  socket.on('call:rejected', (data) => {
+    const { to } = data;
+    const callerSocketId = userSockets.get(to.toString());
+    
+    console.log(`❌ Call rejected by ${socket.userId}, notifying ${to}`);
+    
+    if (callerSocketId) {
+      io.to(callerSocketId).emit('call:rejected', {});
+      console.log(`✅ Rejection sent to ${to}`);
+    }
   });
 
   // End call
   socket.on('call:end', (data) => {
-    console.log(`📴 Call ended, notifying ${data.to}`);
-    io.to(data.to).emit('call:ended', {});
+    const { to } = data;
+    const otherSocketId = userSockets.get(to.toString());
+    
+    console.log(`📴 Call ended by ${socket.userId}, notifying ${to}`);
+    
+    if (otherSocketId) {
+      io.to(otherSocketId).emit('call:ended', {});
+      console.log(`✅ Call ended notification sent to ${to}`);
+    }
   });
 
   // ICE candidates exchange
   socket.on('call:ice-candidate', (data) => {
-    console.log(`🧊 ICE candidate from sender to ${data.to}`);
-    io.to(data.to).emit('call:ice-candidate', {
-      candidate: data.candidate
-    });
+    const { to, candidate } = data;
+    const otherSocketId = userSockets.get(to.toString());
+    
+    console.log(`🧊 ICE candidate from ${socket.userId} to ${to}`);
+    
+    if (otherSocketId) {
+      io.to(otherSocketId).emit('call:ice-candidate', { candidate });
+    } else {
+      console.warn(`❌ Cannot send ICE candidate, user ${to} not connected`);
+    }
   });
 
-  // Answer call
-  socket.on('call:answer', (data) => {
-    console.log(`📨 Call answer from sender to ${data.to}`);
-    io.to(data.to).emit('call:answer', {
-      answer: data.answer
-    });
-  });
 
   // ==================== END AUDIO CALL HANDLERS ====================
 
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);
+    
+    // Clean up user socket mapping
+    if (socket.userId) {
+      userSockets.delete(socket.userId.toString());
+      console.log(`Removed user ${socket.userId} from active sockets map`);
+    }
   });
 });
 
