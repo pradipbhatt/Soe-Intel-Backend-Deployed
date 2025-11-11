@@ -3,6 +3,7 @@ const Category = require('../models/Category');
 const QuizSession = require('../models/QuizSession');
 const QuestionReview = require('../models/QuestionReview');
 const { encrypt, decrypt, generateSessionToken } = require('../utils/encryption');
+const mongoose = require('mongoose');
 
 // 📦 Bulk import MCQs
 exports.bulkImportMCQs = async (req, res) => {
@@ -543,23 +544,28 @@ exports.getCategories = async (req, res) => {
       };
     });
 
-    // Merge MCQ data with metadata
-    const categories = mcqCategories.map(mcqCat => ({
-      category: mcqCat.category,
-      subcategories: mcqCat.subcategories,
-      count: mcqCat.count,
-      description: metadataMap[mcqCat.category]?.description || '',
-      icon: metadataMap[mcqCat.category]?.icon || '📖',
-      color: metadataMap[mcqCat.category]?.color || 'from-blue-500 to-blue-600',
-      order: metadataMap[mcqCat.category]?.order || 999
-    }));
+    // Merge MCQ data with metadata and filter out null categories
+    const categories = mcqCategories
+      .filter(mcqCat => mcqCat.category != null && mcqCat.category !== '')
+      .map(mcqCat => ({
+        category: mcqCat.category,
+        subcategories: mcqCat.subcategories,
+        count: mcqCat.count,
+        description: metadataMap[mcqCat.category]?.description || '',
+        icon: metadataMap[mcqCat.category]?.icon || '📖',
+        color: metadataMap[mcqCat.category]?.color || 'from-blue-500 to-blue-600',
+        order: metadataMap[mcqCat.category]?.order || 999
+      }));
 
     // Sort by order, then by name
     categories.sort((a, b) => {
       if (a.order !== b.order) {
         return a.order - b.order;
       }
-      return a.category.localeCompare(b.category);
+      // Safely compare categories with null checks
+      const catA = a.category || '';
+      const catB = b.category || '';
+      return catA.localeCompare(catB);
     });
 
     res.status(200).json({
@@ -741,16 +747,21 @@ exports.createSecureQuizSession = async (req, res) => {
     if (subcategory) query.subcategory = subcategory;
     if (difficulty && difficulty !== 'all') query.difficulty = difficulty;
 
-    // Fetch questions
+    // Fetch questions using native MongoDB to preserve string _id
+    const db = mongoose.connection.db;
+    const mcqsCollection = db.collection('mcqs');
+    
     let mcqs;
     if (!count || count === 'all') {
-      mcqs = await MCQ.find(query).select('_id question options difficulty category subcategory');
+      mcqs = await mcqsCollection.find(query)
+        .project({ _id: 1, question: 1, options: 1, difficulty: 1, category: 1, subcategory: 1 })
+        .toArray();
     } else {
-      mcqs = await MCQ.aggregate([
+      mcqs = await mcqsCollection.aggregate([
         { $match: query },
         { $sample: { size: parseInt(count) } },
         { $project: { _id: 1, question: 1, options: 1, difficulty: 1, category: 1, subcategory: 1 } }
-      ]);
+      ]).toArray();
     }
 
     if (!mcqs || mcqs.length === 0) {
@@ -761,10 +772,13 @@ exports.createSecureQuizSession = async (req, res) => {
     const questionIds = mcqs.map(m => m._id);
     
     // Fetch full MCQ data including correct answers (only stored encrypted)
-    const fullMcqs = await MCQ.find({ _id: { $in: questionIds } }).select('_id correctOptionId');
+    const fullMcqs = await mcqsCollection.find({ _id: { $in: questionIds } })
+      .project({ _id: 1, correctOptionId: 1 })
+      .toArray();
     const answersMap = {};
     fullMcqs.forEach(mcq => {
-      answersMap[mcq._id.toString()] = mcq.correctOptionId;
+      const idKey = typeof mcq._id === 'string' ? mcq._id : mcq._id.toString();
+      answersMap[idKey] = mcq.correctOptionId;
     });
 
     // Encrypt the correct answers
@@ -837,11 +851,21 @@ exports.getSecureQuestion = async (req, res) => {
     console.log(`✅ Fetching question ${index + 1}/${session.questionIds.length}`);
 
     // Get the question (without correct answer and explanation)
-    const mcq = await MCQ.findById(session.questionIds[index])
+    // Using native MongoDB query to support both ObjectId and string _id
+    const db = mongoose.connection.db;
+    const mcqsCollection = db.collection('mcqs');
+    const mcqDoc = await mcqsCollection.findOne(
+      { _id: session.questionIds[index] },
+      { projection: { correctOptionId: 0, explanation: 0 } }
+    );
 
-    if (!mcq) {
+    if (!mcqDoc) {
+      console.log(`❌ Question not found with _id: ${session.questionIds[index]}`);
       return res.status(404).json({ message: 'Question not found' });
     }
+    
+    // Convert MongoDB document to JSON object
+    const mcq = mcqDoc;
 
     // Update current question index
     session.currentQuestionIndex = index;

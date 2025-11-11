@@ -1,6 +1,10 @@
 const mongoose = require('mongoose');
 
 const mcqSchema = new mongoose.Schema({
+  _id: {
+    type: mongoose.Schema.Types.Mixed, // Support both ObjectId and String
+    required: true
+  },
   question: {
     type: String,
     required: true,

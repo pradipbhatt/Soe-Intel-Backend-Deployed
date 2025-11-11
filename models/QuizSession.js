@@ -25,8 +25,7 @@ const quizSessionSchema = new mongoose.Schema({
     default: 'all'
   },
   questionIds: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'MCQ'
+    type: mongoose.Schema.Types.Mixed // Support both ObjectId and String
   }],
   encryptedAnswers: {
     type: String, // Encrypted correct answers

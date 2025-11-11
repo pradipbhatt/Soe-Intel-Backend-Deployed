@@ -1,0 +1,1566 @@
+[
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What is the minimum academic qualification required to register as a general engineer under the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "diploma in engg."
+      },
+      {
+        "id": "opt_2",
+        "text": "bachelor in engg."
+      },
+      {
+        "id": "opt_3",
+        "text": "master in engg."
+      },
+      {
+        "id": "opt_4",
+        "text": "all of the above"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Easy",
+    "explanation": "According to Nepal Engineering Council regulations, the minimum qualification for a general engineer is a diploma in engineering. This category allows diploma holders to practice engineering work and gain professional experience, forming the foundation tier of the NEC's engineer classification system.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "qualification",
+      "registration"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612822",
+    "updatedAt": "2025-11-10T23:27:06.612849"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Which educational qualification is the minimum requirement for registration as a professional engineer according to NEC rules?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "bachelor in engg."
+      },
+      {
+        "id": "opt_2",
+        "text": "diploma in engg."
+      },
+      {
+        "id": "opt_3",
+        "text": "all of the above"
+      },
+      {
+        "id": "opt_4",
+        "text": "master in engg."
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Easy",
+    "explanation": "The Nepal Engineering Council mandates a bachelor's degree in engineering as the minimum qualification for professional engineer registration. This higher qualification level compared to general engineers reflects the expanded responsibilities and technical expertise required for professional engineers to work independently and supervise engineering projects.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "qualification",
+      "registration"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612871",
+    "updatedAt": "2025-11-10T23:27:06.612877"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Under which registration category can a foreign national engineer obtain registration to practice engineering in Nepal?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "Category B"
+      },
+      {
+        "id": "opt_2",
+        "text": "Category A"
+      },
+      {
+        "id": "opt_3",
+        "text": "Category C"
+      },
+      {
+        "id": "opt_4",
+        "text": "Category D"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Medium",
+    "explanation": "Non-Nepali engineers seeking to work in Nepal must register under Category B as per NEC regulations. This category has specific provisions including recognition requirements from their country of origin, technical qualification verification, and experience criteria. Category B registration enables foreign engineers to contribute to engineering projects in Nepal while maintaining professional standards.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "foreign engineers",
+      "registration"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612896",
+    "updatedAt": "2025-11-10T23:27:06.612901"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "As of September 2013, how many countries had engineering academic institutions recognized by the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "30"
+      },
+      {
+        "id": "opt_2",
+        "text": "50"
+      },
+      {
+        "id": "opt_3",
+        "text": "201"
+      },
+      {
+        "id": "opt_4",
+        "text": "40"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Easy",
+    "explanation": "The Nepal Engineering Council had recognized academic institutions from 40 countries as of September 2013. This broad international recognition demonstrates NEC's commitment to maintaining standards with engineering education globally and facilitating international mobility of qualified engineers while ensuring they meet Nepal's professional engineering standards.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "international recognition",
+      "academic institutions"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612916",
+    "updatedAt": "2025-11-10T23:27:06.612920"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "In which official NEC document are detailed provisions for the professional code of conduct for engineers in Nepal comprehensively outlined?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "NEC Rules"
+      },
+      {
+        "id": "opt_2",
+        "text": "NEC Act"
+      },
+      {
+        "id": "opt_3",
+        "text": "NEC bye-laws"
+      },
+      {
+        "id": "opt_4",
+        "text": "NEC ordience"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Hard",
+    "explanation": "The professional code of conduct for engineers in Nepal is detailed comprehensively in the NEC Rules. While the NEC Act establishes the legal framework for the council's establishment and functioning, the Rules provide specific, actionable provisions governing ethical behavior, professional responsibilities, and conduct standards that all registered engineers must adhere to in their professional practice.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "code of conduct",
+      "regulations"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612934",
+    "updatedAt": "2025-11-10T23:27:06.612939"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "From what date did the NEC Regulation 2057 become effective according to the Nepali calendar?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "2057/3/8"
+      },
+      {
+        "id": "opt_2",
+        "text": "2057/4/8"
+      },
+      {
+        "id": "opt_3",
+        "text": "2057/5/8"
+      },
+      {
+        "id": "opt_4",
+        "text": "2057/6/8"
+      }
+    ],
+    "correctOptionId": "opt_3",
+    "difficulty": "Medium",
+    "explanation": "NEC Regulation 2057 became effective from 2057/5/8 (Nepali calendar). This date marks the implementation of important regulatory guidelines that govern the registration, professional conduct, and operational procedures for engineers in Nepal. Understanding this regulatory timeline is essential for compliance with NEC standards.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "regulations",
+      "effective date"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612952",
+    "updatedAt": "2025-11-10T23:27:06.612956"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "On what date was the recent amendment to the Engineering Act 2079 officially signed by the President of Nepal?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "2079/05/05"
+      },
+      {
+        "id": "opt_2",
+        "text": "2079/06/05"
+      },
+      {
+        "id": "opt_3",
+        "text": "2078/05/05"
+      },
+      {
+        "id": "opt_4",
+        "text": "2076/05/05"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Easy",
+    "explanation": "The recent amendment to the Engineering Act 2079 was officially signed by the President on 2079/05/05 (Nepali calendar). This amendment reflects the evolving needs of Nepal's engineering profession and updates regulatory frameworks to address contemporary professional challenges and international standards compliance.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "engineering act",
+      "amendment"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612973",
+    "updatedAt": "2025-11-10T23:27:06.612978"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Which of the following qualifications is NOT acceptable as minimum qualification for professional engineer registration?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "Diploma degree in Engineering"
+      },
+      {
+        "id": "opt_2",
+        "text": "intermediate degree in electronics engineering"
+      },
+      {
+        "id": "opt_3",
+        "text": "Masters degree in political science"
+      },
+      {
+        "id": "opt_4",
+        "text": "All of the above"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Easy",
+    "explanation": "None of these qualifications are acceptable for professional engineer registration. A professional engineer must hold a bachelor's degree in engineering as the minimum qualification. A diploma qualifies for general engineer registration only, intermediate degrees and non-engineering master's degrees do not meet the required standards. The professional engineer category requires formal engineering education at the bachelor's level.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "qualification",
+      "registration"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612990",
+    "updatedAt": "2025-11-10T23:27:06.612995"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "For procurement of construction works with estimated value up to 2 million rupees, which procurement method(s) are permissible?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "by sealed tender"
+      },
+      {
+        "id": "opt_2",
+        "text": "by direct negotiation"
+      },
+      {
+        "id": "opt_3",
+        "text": "by bidding"
+      },
+      {
+        "id": "opt_4",
+        "text": "by direct labour or direct negotiation"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Medium",
+    "explanation": "For works valued up to 2 million rupees, procurement can be done through direct labour arrangement or direct negotiation. These flexible procurement methods allow smaller projects to proceed efficiently without the time and cost overhead of sealed tenders. This pragmatic approach balances transparency with operational efficiency for smaller-scale engineering projects.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "procurement",
+      "contract management"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613011",
+    "updatedAt": "2025-11-10T23:27:06.613015"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What is the fundamental purpose of a professional code of conduct in engineering?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "what will be"
+      },
+      {
+        "id": "opt_2",
+        "text": "what should be"
+      },
+      {
+        "id": "opt_3",
+        "text": "what should not be"
+      },
+      {
+        "id": "opt_4",
+        "text": "what had been"
+      }
+    ],
+    "correctOptionId": "opt_2",
+    "difficulty": "Hard",
+    "explanation": "A professional code of conduct defines 'what should be' - establishing normative standards and expected behaviors for professionals. It prescribes ideal professional practices, ethical responsibilities, and quality standards that engineers should aspire to achieve. Unlike rules that prohibit actions, a code of conduct provides positive guidance for professional excellence and ethical behavior.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "code of conduct",
+      "professional standards"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613028",
+    "updatedAt": "2025-11-10T23:27:06.613031"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What are the minimum qualifications and professional experience required for foreign engineers to register with the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "master in engg. and 5 yrs experience"
+      },
+      {
+        "id": "opt_2",
+        "text": "bachelor in engg. and 10yrs experience"
+      },
+      {
+        "id": "opt_3",
+        "text": "bachelor in engg. and 5 years experience"
+      },
+      {
+        "id": "opt_4",
+        "text": "master in engg. and 10 yrs experience"
+      }
+    ],
+    "correctOptionId": "opt_3",
+    "difficulty": "Easy",
+    "explanation": "Foreign engineers must possess a bachelor's degree in engineering and a minimum of 5 years of professional experience to register with the Nepal Engineering Council. This requirement ensures that international engineers have sufficient practical experience and formal qualifications to meet Nepal's professional standards, while also facilitating international collaboration in engineering projects.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "foreign engineers",
+      "qualification",
+      "experience"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613046",
+    "updatedAt": "2025-11-10T23:27:06.613050"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What is the minimum general professional experience required for nomination as chairperson of the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "10 yrs"
+      },
+      {
+        "id": "opt_2",
+        "text": "15 yrs"
+      },
+      {
+        "id": "opt_3",
+        "text": "20 yrs"
+      },
+      {
+        "id": "opt_4",
+        "text": "25 yrs"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Medium",
+    "explanation": "The NEC requires chairperson candidates to have a minimum of 25 years of general professional engineering experience. This substantial experience requirement ensures that the council's leadership has deep knowledge of the profession, understands industry challenges, and can make informed decisions on behalf of Nepal's engineering community and regulatory standards.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "leadership",
+      "experience"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613066",
+    "updatedAt": "2025-11-10T23:27:06.613071"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "During construction projects, which factors are covered under the price variation clause in engineering contracts?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "the rate of inflation"
+      },
+      {
+        "id": "opt_2",
+        "text": "variation in total cost of the project estimated as lump sum"
+      },
+      {
+        "id": "opt_3",
+        "text": "increase in cost of important materials only"
+      },
+      {
+        "id": "opt_4",
+        "text": "variation in the cost of material labour and fuel"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Easy",
+    "explanation": "Price variation clauses in construction contracts account for fluctuations in the costs of materials, labour, and fuel. These provisions protect contractors from unforeseen price increases while ensuring projects can proceed despite market volatility. This mechanism is crucial for long-duration projects where material and labour costs may change significantly during execution.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "contract management",
+      "price variation"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613083",
+    "updatedAt": "2025-11-10T23:27:06.613088"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Which practice is considered unethical and should NOT be followed by a professional engineer according to NEC code of conduct?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "indicate client the adverse consequences if judgment is over ruled"
+      },
+      {
+        "id": "opt_2",
+        "text": "undertake only these assignments for which he is qualified"
+      },
+      {
+        "id": "opt_3",
+        "text": "accept compensation from more than one party for same service without the consent of all"
+      },
+      {
+        "id": "opt_4",
+        "text": "act as faithful agent for client"
+      }
+    ],
+    "correctOptionId": "opt_3",
+    "difficulty": "Easy",
+    "explanation": "An engineer must not accept compensation from multiple parties for the same service without explicit consent from all parties. This practice constitutes a conflict of interest and breach of professional ethics. It violates the engineer's duty of loyalty and can compromise objectivity. Engineers must maintain transparency about all financial relationships related to their professional work.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "code of conduct",
+      "conflict of interest"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613105",
+    "updatedAt": "2025-11-10T23:27:06.613109"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "From which group are the members of a users committee typically selected for project management?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "among the beneficiaries of the project"
+      },
+      {
+        "id": "opt_2",
+        "text": "by nomination by the chief District officer of the district"
+      },
+      {
+        "id": "opt_3",
+        "text": "none of the above"
+      },
+      {
+        "id": "opt_4",
+        "text": "among the people of whole district"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Medium",
+    "explanation": "Users committee members are selected from among the project's direct beneficiaries. This selection approach ensures that committee members have genuine interest and stake in project success, can represent beneficiary interests effectively, and can provide valuable local knowledge. This participatory approach promotes transparency and ensures projects address community needs.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "community participation",
+      "project management"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613122",
+    "updatedAt": "2025-11-10T23:27:06.613126"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Which Government ministry oversees the civil engineering group within the Nepal Engineering Service structure?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "Ministry of Energy"
+      },
+      {
+        "id": "opt_2",
+        "text": "Ministry of Irrigation"
+      },
+      {
+        "id": "opt_3",
+        "text": "Ministry of Physical Infrastructure and Transport"
+      },
+      {
+        "id": "opt_4",
+        "text": "Ministry of General Administration"
+      }
+    ],
+    "correctOptionId": "opt_3",
+    "difficulty": "Easy",
+    "explanation": "The Ministry of Physical Infrastructure and Transport oversees the civil engineering group of the Nepal Engineering Service. This ministry handles infrastructure development including roads, bridges, water supply systems, and other public works. Understanding the administrative hierarchy helps engineers navigate government procedures and regulatory frameworks.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "government structure",
+      "civil engineering"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613142",
+    "updatedAt": "2025-11-10T23:27:06.613147"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What are the Nepali calendar years for the NEC Act and its corresponding Regulation?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "55 and 57"
+      },
+      {
+        "id": "opt_2",
+        "text": "57 and 58"
+      },
+      {
+        "id": "opt_3",
+        "text": "55 and 56"
+      },
+      {
+        "id": "opt_4",
+        "text": "54 and 55"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Easy",
+    "explanation": "The Nepal Engineering Council Act was enacted in 2055 BS (Nepali calendar) with corresponding regulations in 2057 BS. These dates mark the legal establishment of the professional regulatory framework for engineers in Nepal. Knowledge of these key dates is important for understanding when the current regulatory system came into effect.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "regulations",
+      "legal framework"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613159",
+    "updatedAt": "2025-11-10T23:27:06.613164"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What are the fundamental principles that underpin professional engineering ethics according to NEC standards?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "both of the above"
+      },
+      {
+        "id": "opt_2",
+        "text": "uploading and advancing Engineering Profession"
+      },
+      {
+        "id": "opt_3",
+        "text": "none of the above"
+      },
+      {
+        "id": "opt_4",
+        "text": "maintain high level of ethical conduct"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Medium",
+    "explanation": "The fundamental principles of professional engineering ethics include both upholding and advancing the engineering profession while maintaining high ethical conduct standards. These complementary principles ensure that engineers contribute to professional development, maintain public trust through ethical behavior, and continuously improve professional standards. Both elements are essential for a robust engineering profession.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "ethical principles",
+      "professional conduct"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613176",
+    "updatedAt": "2025-11-10T23:27:06.613181"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "In which language(s) is the registration book maintained for foreign engineers by the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "English"
+      },
+      {
+        "id": "opt_2",
+        "text": "Nepali"
+      },
+      {
+        "id": "opt_3",
+        "text": "French"
+      },
+      {
+        "id": "opt_4",
+        "text": "Nepali and English"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Easy",
+    "explanation": "The registration book for foreign engineers is maintained in both Nepali and English languages. While general and professional engineers' registrations are in Nepali, foreign engineers' registrations use both languages to ensure clarity and facilitate international recognition. This bilingual approach enhances accessibility and maintains professional standards for international engineers.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "foreign engineers",
+      "registration",
+      "documentation"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613201",
+    "updatedAt": "2025-11-10T23:27:06.613206"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What should be the paramount consideration for engineers when fulfilling their professional duties to the public?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "paramount the health of the public"
+      },
+      {
+        "id": "opt_2",
+        "text": "paramount the safety of the public"
+      },
+      {
+        "id": "opt_3",
+        "text": "welfare of the public"
+      },
+      {
+        "id": "opt_4",
+        "text": "all of the above"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Hard",
+    "explanation": "Engineers have a paramount obligation to prioritize public health, safety, and welfare in all professional decisions. These three interconnected concerns form the ethical foundation of engineering practice. Engineers must ensure their designs and projects protect people from harm, contribute to public wellbeing, and sustain quality of life. This holistic responsibility supersedes other professional or financial considerations.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "public safety",
+      "professional responsibility"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613218",
+    "updatedAt": "2025-11-10T23:27:06.613223"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What is the minimum academic qualification required to register as a general engineer under the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "diploma in engg."
+      },
+      {
+        "id": "opt_2",
+        "text": "bachelor in engg."
+      },
+      {
+        "id": "opt_3",
+        "text": "master in engg."
+      },
+      {
+        "id": "opt_4",
+        "text": "all of the above"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Easy",
+    "explanation": "According to Nepal Engineering Council regulations, the minimum qualification for a general engineer is a diploma in engineering. This category allows diploma holders to practice engineering work and gain professional experience, forming the foundation tier of the NEC's engineer classification system.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "qualification",
+      "registration"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612822",
+    "updatedAt": "2025-11-10T23:27:06.612849"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Which educational qualification is the minimum requirement for registration as a professional engineer according to NEC rules?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "bachelor in engg."
+      },
+      {
+        "id": "opt_2",
+        "text": "diploma in engg."
+      },
+      {
+        "id": "opt_3",
+        "text": "all of the above"
+      },
+      {
+        "id": "opt_4",
+        "text": "master in engg."
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Easy",
+    "explanation": "The Nepal Engineering Council mandates a bachelor's degree in engineering as the minimum qualification for professional engineer registration. This higher qualification level compared to general engineers reflects the expanded responsibilities and technical expertise required for professional engineers to work independently and supervise engineering projects.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "qualification",
+      "registration"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612871",
+    "updatedAt": "2025-11-10T23:27:06.612877"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Under which registration category can a foreign national engineer obtain registration to practice engineering in Nepal?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "Category B"
+      },
+      {
+        "id": "opt_2",
+        "text": "Category A"
+      },
+      {
+        "id": "opt_3",
+        "text": "Category C"
+      },
+      {
+        "id": "opt_4",
+        "text": "Category D"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Medium",
+    "explanation": "Non-Nepali engineers seeking to work in Nepal must register under Category B as per NEC regulations. This category has specific provisions including recognition requirements from their country of origin, technical qualification verification, and experience criteria. Category B registration enables foreign engineers to contribute to engineering projects in Nepal while maintaining professional standards.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "foreign engineers",
+      "registration"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612896",
+    "updatedAt": "2025-11-10T23:27:06.612901"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "As of September 2013, how many countries had engineering academic institutions recognized by the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "30"
+      },
+      {
+        "id": "opt_2",
+        "text": "50"
+      },
+      {
+        "id": "opt_3",
+        "text": "201"
+      },
+      {
+        "id": "opt_4",
+        "text": "40"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Easy",
+    "explanation": "The Nepal Engineering Council had recognized academic institutions from 40 countries as of September 2013. This broad international recognition demonstrates NEC's commitment to maintaining standards with engineering education globally and facilitating international mobility of qualified engineers while ensuring they meet Nepal's professional engineering standards.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "international recognition",
+      "academic institutions"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612916",
+    "updatedAt": "2025-11-10T23:27:06.612920"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "In which official NEC document are detailed provisions for the professional code of conduct for engineers in Nepal comprehensively outlined?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "NEC Rules"
+      },
+      {
+        "id": "opt_2",
+        "text": "NEC Act"
+      },
+      {
+        "id": "opt_3",
+        "text": "NEC bye-laws"
+      },
+      {
+        "id": "opt_4",
+        "text": "NEC ordience"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Hard",
+    "explanation": "The professional code of conduct for engineers in Nepal is detailed comprehensively in the NEC Rules. While the NEC Act establishes the legal framework for the council's establishment and functioning, the Rules provide specific, actionable provisions governing ethical behavior, professional responsibilities, and conduct standards that all registered engineers must adhere to in their professional practice.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "code of conduct",
+      "regulations"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612934",
+    "updatedAt": "2025-11-10T23:27:06.612939"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "From what date did the NEC Regulation 2057 become effective according to the Nepali calendar?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "2057/3/8"
+      },
+      {
+        "id": "opt_2",
+        "text": "2057/4/8"
+      },
+      {
+        "id": "opt_3",
+        "text": "2057/5/8"
+      },
+      {
+        "id": "opt_4",
+        "text": "2057/6/8"
+      }
+    ],
+    "correctOptionId": "opt_3",
+    "difficulty": "Medium",
+    "explanation": "NEC Regulation 2057 became effective from 2057/5/8 (Nepali calendar). This date marks the implementation of important regulatory guidelines that govern the registration, professional conduct, and operational procedures for engineers in Nepal. Understanding this regulatory timeline is essential for compliance with NEC standards.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "regulations",
+      "effective date"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612952",
+    "updatedAt": "2025-11-10T23:27:06.612956"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "On what date was the recent amendment to the Engineering Act 2079 officially signed by the President of Nepal?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "2079/05/05"
+      },
+      {
+        "id": "opt_2",
+        "text": "2079/06/05"
+      },
+      {
+        "id": "opt_3",
+        "text": "2078/05/05"
+      },
+      {
+        "id": "opt_4",
+        "text": "2076/05/05"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Easy",
+    "explanation": "The recent amendment to the Engineering Act 2079 was officially signed by the President on 2079/05/05 (Nepali calendar). This amendment reflects the evolving needs of Nepal's engineering profession and updates regulatory frameworks to address contemporary professional challenges and international standards compliance.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "engineering act",
+      "amendment"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612973",
+    "updatedAt": "2025-11-10T23:27:06.612978"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Which of the following qualifications is NOT acceptable as minimum qualification for professional engineer registration?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "Diploma degree in Engineering"
+      },
+      {
+        "id": "opt_2",
+        "text": "intermediate degree in electronics engineering"
+      },
+      {
+        "id": "opt_3",
+        "text": "Masters degree in political science"
+      },
+      {
+        "id": "opt_4",
+        "text": "All of the above"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Easy",
+    "explanation": "None of these qualifications are acceptable for professional engineer registration. A professional engineer must hold a bachelor's degree in engineering as the minimum qualification. A diploma qualifies for general engineer registration only, intermediate degrees and non-engineering master's degrees do not meet the required standards. The professional engineer category requires formal engineering education at the bachelor's level.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "qualification",
+      "registration"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.612990",
+    "updatedAt": "2025-11-10T23:27:06.612995"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "For procurement of construction works with estimated value up to 2 million rupees, which procurement method(s) are permissible?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "by sealed tender"
+      },
+      {
+        "id": "opt_2",
+        "text": "by direct negotiation"
+      },
+      {
+        "id": "opt_3",
+        "text": "by bidding"
+      },
+      {
+        "id": "opt_4",
+        "text": "by direct labour or direct negotiation"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Medium",
+    "explanation": "For works valued up to 2 million rupees, procurement can be done through direct labour arrangement or direct negotiation. These flexible procurement methods allow smaller projects to proceed efficiently without the time and cost overhead of sealed tenders. This pragmatic approach balances transparency with operational efficiency for smaller-scale engineering projects.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "procurement",
+      "contract management"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613011",
+    "updatedAt": "2025-11-10T23:27:06.613015"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What is the fundamental purpose of a professional code of conduct in engineering?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "what will be"
+      },
+      {
+        "id": "opt_2",
+        "text": "what should be"
+      },
+      {
+        "id": "opt_3",
+        "text": "what should not be"
+      },
+      {
+        "id": "opt_4",
+        "text": "what had been"
+      }
+    ],
+    "correctOptionId": "opt_2",
+    "difficulty": "Hard",
+    "explanation": "A professional code of conduct defines 'what should be' - establishing normative standards and expected behaviors for professionals. It prescribes ideal professional practices, ethical responsibilities, and quality standards that engineers should aspire to achieve. Unlike rules that prohibit actions, a code of conduct provides positive guidance for professional excellence and ethical behavior.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "code of conduct",
+      "professional standards"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613028",
+    "updatedAt": "2025-11-10T23:27:06.613031"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What are the minimum qualifications and professional experience required for foreign engineers to register with the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "master in engg. and 5 yrs experience"
+      },
+      {
+        "id": "opt_2",
+        "text": "bachelor in engg. and 10yrs experience"
+      },
+      {
+        "id": "opt_3",
+        "text": "bachelor in engg. and 5 years experience"
+      },
+      {
+        "id": "opt_4",
+        "text": "master in engg. and 10 yrs experience"
+      }
+    ],
+    "correctOptionId": "opt_3",
+    "difficulty": "Easy",
+    "explanation": "Foreign engineers must possess a bachelor's degree in engineering and a minimum of 5 years of professional experience to register with the Nepal Engineering Council. This requirement ensures that international engineers have sufficient practical experience and formal qualifications to meet Nepal's professional standards, while also facilitating international collaboration in engineering projects.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "foreign engineers",
+      "qualification",
+      "experience"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613046",
+    "updatedAt": "2025-11-10T23:27:06.613050"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What is the minimum general professional experience required for nomination as chairperson of the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "10 yrs"
+      },
+      {
+        "id": "opt_2",
+        "text": "15 yrs"
+      },
+      {
+        "id": "opt_3",
+        "text": "20 yrs"
+      },
+      {
+        "id": "opt_4",
+        "text": "25 yrs"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Medium",
+    "explanation": "The NEC requires chairperson candidates to have a minimum of 25 years of general professional engineering experience. This substantial experience requirement ensures that the council's leadership has deep knowledge of the profession, understands industry challenges, and can make informed decisions on behalf of Nepal's engineering community and regulatory standards.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "leadership",
+      "experience"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613066",
+    "updatedAt": "2025-11-10T23:27:06.613071"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "During construction projects, which factors are covered under the price variation clause in engineering contracts?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "the rate of inflation"
+      },
+      {
+        "id": "opt_2",
+        "text": "variation in total cost of the project estimated as lump sum"
+      },
+      {
+        "id": "opt_3",
+        "text": "increase in cost of important materials only"
+      },
+      {
+        "id": "opt_4",
+        "text": "variation in the cost of material labour and fuel"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Easy",
+    "explanation": "Price variation clauses in construction contracts account for fluctuations in the costs of materials, labour, and fuel. These provisions protect contractors from unforeseen price increases while ensuring projects can proceed despite market volatility. This mechanism is crucial for long-duration projects where material and labour costs may change significantly during execution.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "contract management",
+      "price variation"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613083",
+    "updatedAt": "2025-11-10T23:27:06.613088"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Which practice is considered unethical and should NOT be followed by a professional engineer according to NEC code of conduct?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "indicate client the adverse consequences if judgment is over ruled"
+      },
+      {
+        "id": "opt_2",
+        "text": "undertake only these assignments for which he is qualified"
+      },
+      {
+        "id": "opt_3",
+        "text": "accept compensation from more than one party for same service without the consent of all"
+      },
+      {
+        "id": "opt_4",
+        "text": "act as faithful agent for client"
+      }
+    ],
+    "correctOptionId": "opt_3",
+    "difficulty": "Easy",
+    "explanation": "An engineer must not accept compensation from multiple parties for the same service without explicit consent from all parties. This practice constitutes a conflict of interest and breach of professional ethics. It violates the engineer's duty of loyalty and can compromise objectivity. Engineers must maintain transparency about all financial relationships related to their professional work.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "code of conduct",
+      "conflict of interest"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613105",
+    "updatedAt": "2025-11-10T23:27:06.613109"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "From which group are the members of a users committee typically selected for project management?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "among the beneficiaries of the project"
+      },
+      {
+        "id": "opt_2",
+        "text": "by nomination by the chief District officer of the district"
+      },
+      {
+        "id": "opt_3",
+        "text": "none of the above"
+      },
+      {
+        "id": "opt_4",
+        "text": "among the people of whole district"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Medium",
+    "explanation": "Users committee members are selected from among the project's direct beneficiaries. This selection approach ensures that committee members have genuine interest and stake in project success, can represent beneficiary interests effectively, and can provide valuable local knowledge. This participatory approach promotes transparency and ensures projects address community needs.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "community participation",
+      "project management"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613122",
+    "updatedAt": "2025-11-10T23:27:06.613126"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "Which Government ministry oversees the civil engineering group within the Nepal Engineering Service structure?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "Ministry of Energy"
+      },
+      {
+        "id": "opt_2",
+        "text": "Ministry of Irrigation"
+      },
+      {
+        "id": "opt_3",
+        "text": "Ministry of Physical Infrastructure and Transport"
+      },
+      {
+        "id": "opt_4",
+        "text": "Ministry of General Administration"
+      }
+    ],
+    "correctOptionId": "opt_3",
+    "difficulty": "Easy",
+    "explanation": "The Ministry of Physical Infrastructure and Transport oversees the civil engineering group of the Nepal Engineering Service. This ministry handles infrastructure development including roads, bridges, water supply systems, and other public works. Understanding the administrative hierarchy helps engineers navigate government procedures and regulatory frameworks.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "government structure",
+      "civil engineering"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613142",
+    "updatedAt": "2025-11-10T23:27:06.613147"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What are the Nepali calendar years for the NEC Act and its corresponding Regulation?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "55 and 57"
+      },
+      {
+        "id": "opt_2",
+        "text": "57 and 58"
+      },
+      {
+        "id": "opt_3",
+        "text": "55 and 56"
+      },
+      {
+        "id": "opt_4",
+        "text": "54 and 55"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Easy",
+    "explanation": "The Nepal Engineering Council Act was enacted in 2055 BS (Nepali calendar) with corresponding regulations in 2057 BS. These dates mark the legal establishment of the professional regulatory framework for engineers in Nepal. Knowledge of these key dates is important for understanding when the current regulatory system came into effect.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "regulations",
+      "legal framework"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613159",
+    "updatedAt": "2025-11-10T23:27:06.613164"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What are the fundamental principles that underpin professional engineering ethics according to NEC standards?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "both of the above"
+      },
+      {
+        "id": "opt_2",
+        "text": "uploading and advancing Engineering Profession"
+      },
+      {
+        "id": "opt_3",
+        "text": "none of the above"
+      },
+      {
+        "id": "opt_4",
+        "text": "maintain high level of ethical conduct"
+      }
+    ],
+    "correctOptionId": "opt_1",
+    "difficulty": "Medium",
+    "explanation": "The fundamental principles of professional engineering ethics include both upholding and advancing the engineering profession while maintaining high ethical conduct standards. These complementary principles ensure that engineers contribute to professional development, maintain public trust through ethical behavior, and continuously improve professional standards. Both elements are essential for a robust engineering profession.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "ethical principles",
+      "professional conduct"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613176",
+    "updatedAt": "2025-11-10T23:27:06.613181"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "In which language(s) is the registration book maintained for foreign engineers by the Nepal Engineering Council?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "English"
+      },
+      {
+        "id": "opt_2",
+        "text": "Nepali"
+      },
+      {
+        "id": "opt_3",
+        "text": "French"
+      },
+      {
+        "id": "opt_4",
+        "text": "Nepali and English"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Easy",
+    "explanation": "The registration book for foreign engineers is maintained in both Nepali and English languages. While general and professional engineers' registrations are in Nepali, foreign engineers' registrations use both languages to ensure clarity and facilitate international recognition. This bilingual approach enhances accessibility and maintains professional standards for international engineers.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "foreign engineers",
+      "registration",
+      "documentation"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613201",
+    "updatedAt": "2025-11-10T23:27:06.613206"
+  },
+  {
+    "category": "Professional Practice & Engineering Ethics",
+    "subcategory": "Nepal Engineering Council (NEC)",
+    "question": "What should be the paramount consideration for engineers when fulfilling their professional duties to the public?",
+    "options": [
+      {
+        "id": "opt_1",
+        "text": "paramount the health of the public"
+      },
+      {
+        "id": "opt_2",
+        "text": "paramount the safety of the public"
+      },
+      {
+        "id": "opt_3",
+        "text": "welfare of the public"
+      },
+      {
+        "id": "opt_4",
+        "text": "all of the above"
+      }
+    ],
+    "correctOptionId": "opt_4",
+    "difficulty": "Hard",
+    "explanation": "Engineers have a paramount obligation to prioritize public health, safety, and welfare in all professional decisions. These three interconnected concerns form the ethical foundation of engineering practice. Engineers must ensure their designs and projects protect people from harm, contribute to public wellbeing, and sustain quality of life. This holistic responsibility supersedes other professional or financial considerations.",
+    "tags": [
+      "NEC",
+      "professional practice",
+      "engineering ethics",
+      "public safety",
+      "professional responsibility"
+    ],
+    "createdBy": "admin",
+    "isActive": true,
+    "timesPlayed": 0,
+    "correctAnswers": 0,
+    "createdAt": "2025-11-10T23:27:06.613218",
+    "updatedAt": "2025-11-10T23:27:06.613223"
+  }
+]
