@@ -850,13 +850,12 @@ exports.getSecureQuestion = async (req, res) => {
     
     console.log(`✅ Fetching question ${index + 1}/${session.questionIds.length}`);
 
-    // Get the question (without correct answer and explanation)
+    // Get the question with ALL fields (including correct answer and explanation)
     // Using native MongoDB query to support both ObjectId and string _id
     const db = mongoose.connection.db;
     const mcqsCollection = db.collection('mcqs');
     const mcqDoc = await mcqsCollection.findOne(
-      { _id: session.questionIds[index] },
-      { projection: { correctOptionId: 0, explanation: 0 } }
+      { _id: session.questionIds[index] }
     );
 
     if (!mcqDoc) {
