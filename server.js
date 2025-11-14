@@ -13,7 +13,7 @@ const errorHandler = require('./middleware/errorHandler');
 const app = express();
 const server = http.createServer(app);
 
-console.log('Initializing SOE Intel backend.');
+console.log('Initializing Sikaiverse backend.');
 
 // Connect to Database
 connectDB();
@@ -32,6 +32,7 @@ const io = new Server(server, {
         'http://127.0.0.1:3001',
         'http://localhost:5173',
         'http://127.0.0.1:5173',
+        'https://sikaiverse.vercel.app',
         process.env.FRONTEND_URL
       ].filter(Boolean);
       
@@ -225,6 +226,7 @@ const corsOptions = {
       'http://127.0.0.1:3001',
       'http://localhost:5173',
       'http://127.0.0.1:5173',
+      'https://sikaiverse.vercel.app',
       process.env.FRONTEND_URL
     ].filter(Boolean);
     
@@ -318,7 +320,7 @@ if (process.env.DEV_MODE !== '1') {
 app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'OK',
-    message: 'SOE Intel backend is running.',
+    message: 'Sikaiverse backend is running.',
     timestamp: new Date().toISOString()
   });
 });
@@ -335,11 +337,12 @@ app.use('/api/chat', require('./routes/chat'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/encryption', require('./routes/encryption')); // E2E Encryption key management
+app.use('/api/seo', require('./routes/seo')); // SEO management
 
 // Root Route
 app.get('/', (req, res) => {
   res.json({
-    message: 'SOE Intel API',
+    message: 'Sikaiverse API',
     version: '1.0.0',
     endpoints: {
       health: '/health',
@@ -352,7 +355,8 @@ app.get('/', (req, res) => {
       connections: '/api/connections',
       chat: '/api/chat',
       notifications: '/api/notifications',
-      ai: '/api/ai'
+      ai: '/api/ai',
+      seo: '/api/seo'
     }
   });
 });

@@ -21,7 +21,14 @@ const verifyFirebaseToken = async (req, res, next) => {
     // Development bypass (use with caution)
     if (process.env.DEV_AUTH_BYPASS === '1') {
       console.log('Auth bypass enabled (development mode).');
-      req.user = { uid: 'dev-user', email: 'dev@test.com' };
+      req.user = { uid: 'dev-user', email: 'dev@test.com', id: 'dev-user-id', role: 'admin' };
+      return next();
+    }
+
+    // SEO Development bypass
+    if (process.env.DEV_SEO_BYPASS === '1' && req.originalUrl.includes('/seo')) {
+      console.log('SEO Auth bypass enabled (development mode).');
+      req.user = { uid: 'seo-dev-user', email: 'seo-dev@test.com', id: 'seo-dev-user-id', role: 'admin' };
       return next();
     }
 
@@ -72,6 +79,12 @@ const verifyFirebaseToken = async (req, res, next) => {
  * Middleware to check if user is admin or superadmin
  */
 const isAdmin = (req, res, next) => {
+  // Development bypass for SEO testing
+  if (process.env.DEV_SEO_BYPASS === '1') {
+    console.log('SEO Admin bypass enabled (development mode).');
+    return next();
+  }
+
   if (!req.user) {
     return res.status(401).json({
       success: false,

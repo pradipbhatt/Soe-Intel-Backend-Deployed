@@ -19,7 +19,7 @@ const sendPasswordResetEmail = async (email, resetLink) => {
     const transporter = createTransporter();
 
     const mailOptions = {
-      from: `"${process.env.APP_NAME || 'SOE Intel'}" <${process.env.MAIL_FROM}>`,
+      from: `"${process.env.APP_NAME || 'Sikaiverse'}" <${process.env.MAIL_FROM}>`,
       to: email,
       subject: 'Password Reset Request',
       html: `
@@ -74,7 +74,7 @@ const sendPasswordResetEmail = async (email, resetLink) => {
             <div class="content">
               <h2>Reset Your Password</h2>
               <p>Hello!</p>
-              <p>You recently requested to reset your password for your ${process.env.APP_NAME || 'SOE Intel'} account. Click the button below to reset it.</p>
+              <p>You recently requested to reset your password for your ${process.env.APP_NAME || 'Sikaiverse'} account. Click the button below to reset it.</p>
               <a href="${resetLink}" class="button">Reset Password</a>
               <p><strong>This link will expire in 1 hour.</strong></p>
               <p>If you didn't request a password reset, please ignore this email or contact support if you have concerns.</p>
@@ -92,7 +92,7 @@ const sendPasswordResetEmail = async (email, resetLink) => {
         
         Hello!
         
-        You recently requested to reset your password for your ${process.env.APP_NAME || 'SOE Intel'} account.
+        You recently requested to reset your password for your ${process.env.APP_NAME || 'Sikaiverse'} account.
         
         Click this link to reset your password: ${resetLink}
         
@@ -117,9 +117,9 @@ const sendWelcomeEmail = async (email, displayName) => {
     const transporter = createTransporter();
 
     const mailOptions = {
-      from: `"${process.env.APP_NAME || 'SOE Intel'}" <${process.env.MAIL_FROM}>`,
+      from: `"${process.env.APP_NAME || 'Sikaiverse'}" <${process.env.MAIL_FROM}>`,
       to: email,
-      subject: `Welcome to ${process.env.APP_NAME || 'SOE Intel'}!`,
+      subject: `Welcome to ${process.env.APP_NAME || 'Sikaiverse'}!`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -156,7 +156,7 @@ const sendWelcomeEmail = async (email, displayName) => {
             <h1>👋 Welcome!</h1>
             <div class="content">
               <h2>Hi ${displayName || 'there'}!</h2>
-              <p>Welcome to ${process.env.APP_NAME || 'SOE Intel'}! We're excited to have you on board.</p>
+              <p>Welcome to ${process.env.APP_NAME || 'Sikaiverse'}! We're excited to have you on board.</p>
               <p>You can now access all the features and start exploring educational resources.</p>
               <p>If you have any questions, feel free to reach out to our support team.</p>
               <p>Happy learning! 📚</p>
@@ -182,7 +182,7 @@ const sendVerificationEmail = async (email, verificationLink) => {
     const transporter = createTransporter();
 
     const mailOptions = {
-      from: `"${process.env.APP_NAME || 'SOE Intel'}" <${process.env.MAIL_FROM}>`,
+      from: `"${process.env.APP_NAME || 'Sikaiverse'}" <${process.env.MAIL_FROM}>`,
       to: email,
       subject: 'Verify Your Email Address',
       html: `

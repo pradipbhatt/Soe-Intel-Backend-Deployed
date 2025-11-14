@@ -49,7 +49,7 @@ categorySchema.pre('save', function(next) {
 });
 
 // Index for better query performance
-categorySchema.index({ name: 1 });
+// Note: name field already has unique index from schema definition
 categorySchema.index({ order: 1 });
 categorySchema.index({ isActive: 1 });
 
