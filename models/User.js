@@ -7,20 +7,20 @@ const userSchema = new mongoose.Schema({
     required: true,
     unique: true
   },
-  
+
   displayName: String,
   email: String,
   photoURL: String,
   bio: { type: String, default: '' },
   phone: { type: String, default: '' },
-  
+
   // Student-specific fields
   batch: { type: String, default: '' },
   semester: { type: String, default: '' },
   registrationCardNumber: { type: String, default: '' },
   studentId: { type: String, default: '' },
   department: { type: String, default: '' },
-  
+
   // Additional KYC fields
   dateOfBirth: { type: Date },
   address: { type: String, default: '' },
@@ -37,14 +37,17 @@ const userSchema = new mongoose.Schema({
   enrollmentDate: { type: Date },
   guardianName: { type: String, default: '' },
   guardianPhone: { type: String, default: '' },
-  
+
+  // Interests/Hobbies
+  interests: { type: [String], default: [] },
+
   // User Role & Status
   role: {
     type: String,
     enum: ['user', 'student', 'teacher', 'admin', 'moderator', 'superadmin'],
     default: 'student'
   },
-  
+
   // Score tracking fields
   totalScore: {
     type: Number,
@@ -62,7 +65,7 @@ const userSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
-  
+
   // Notes tracking fields
   notesCreated: {
     type: Number,
@@ -72,14 +75,14 @@ const userSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
-  
+
   // End-to-End Encryption: Public key for E2E encrypted messaging
   publicKey: {
     type: String,
     default: null,
     select: true // Always include in queries for encryption
   },
-  
+
   createdAt: {
     type: Date,
     default: Date.now

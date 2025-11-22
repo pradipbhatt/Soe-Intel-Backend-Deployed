@@ -33,17 +33,18 @@ const io = new Server(server, {
         'http://localhost:5173',
         'http://127.0.0.1:5173',
         'https://sikaiverse.vercel.app',
+        'https://soe-intel.vercel.app',
         process.env.FRONTEND_URL
       ].filter(Boolean);
-      
+
       // Allow requests with no origin
       if (!origin) return callback(null, true);
-      
+
       // In development, allow all origins
       if (process.env.NODE_ENV !== 'production' || process.env.DEV_MODE === '1') {
         return callback(null, true);
       }
-      
+
       // In production, check against allowed origins
       if (allowedOrigins.indexOf(origin) !== -1) {
         callback(null, true);
@@ -101,16 +102,16 @@ io.on('connection', (socket) => {
   });
 
   // ==================== AUDIO CALL HANDLERS ====================
-  
+
   // Initiate call
   socket.on('call:initiate', (data) => {
     const { to, from, fromName, fromPhoto, offer } = data;
     const recipientSocketId = userSockets.get(to.toString());
-    
+
     console.log(`📞 Call initiated from ${from} to ${to}`);
     console.log(`   Recipient socket ID: ${recipientSocketId}`);
     console.log(`   Has offer: ${!!offer}`);
-    
+
     if (recipientSocketId) {
       // ⚠️ CRITICAL: Must include the offer for WebRTC to work!
       io.to(recipientSocketId).emit('call:incoming', {
@@ -130,9 +131,9 @@ io.on('connection', (socket) => {
   socket.on('call:answer', (data) => {
     const { to, answer } = data;
     const callerSocketId = userSockets.get(to.toString());
-    
+
     console.log(`📨 Call answer from ${socket.userId} to ${to}`);
-    
+
     if (callerSocketId) {
       io.to(callerSocketId).emit('call:answer', { answer });
       console.log(`✅ Answer sent to ${to}`);
@@ -140,14 +141,14 @@ io.on('connection', (socket) => {
       console.warn(`❌ Caller ${to} not connected`);
     }
   });
-  
+
   // Accept call (notification that call was accepted)
   socket.on('call:accepted', (data) => {
     const { to, from } = data;
     const callerSocketId = userSockets.get(to.toString());
-    
+
     console.log(`✅ Call accepted by ${from}, notifying ${to}`);
-    
+
     if (callerSocketId) {
       io.to(callerSocketId).emit('call:accepted', { from });
     }
@@ -157,9 +158,9 @@ io.on('connection', (socket) => {
   socket.on('call:rejected', (data) => {
     const { to } = data;
     const callerSocketId = userSockets.get(to.toString());
-    
+
     console.log(`❌ Call rejected by ${socket.userId}, notifying ${to}`);
-    
+
     if (callerSocketId) {
       io.to(callerSocketId).emit('call:rejected', {});
       console.log(`✅ Rejection sent to ${to}`);
@@ -170,9 +171,9 @@ io.on('connection', (socket) => {
   socket.on('call:end', (data) => {
     const { to } = data;
     const otherSocketId = userSockets.get(to.toString());
-    
+
     console.log(`📴 Call ended by ${socket.userId}, notifying ${to}`);
-    
+
     if (otherSocketId) {
       io.to(otherSocketId).emit('call:ended', {});
       console.log(`✅ Call ended notification sent to ${to}`);
@@ -183,9 +184,9 @@ io.on('connection', (socket) => {
   socket.on('call:ice-candidate', (data) => {
     const { to, candidate } = data;
     const otherSocketId = userSockets.get(to.toString());
-    
+
     console.log(`🧊 ICE candidate from ${socket.userId} to ${to}`);
-    
+
     if (otherSocketId) {
       io.to(otherSocketId).emit('call:ice-candidate', { candidate });
     } else {
@@ -198,7 +199,7 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);
-    
+
     // Clean up user socket mapping
     if (socket.userId) {
       userSockets.delete(socket.userId.toString());
@@ -229,19 +230,19 @@ const corsOptions = {
       'https://sikaiverse.vercel.app',
       process.env.FRONTEND_URL
     ].filter(Boolean);
-    
+
     // Allow requests with no origin (like mobile apps, curl, or same-origin)
     if (!origin) {
       console.log('Request with no origin - allowing');
       return callback(null, true);
     }
-    
+
     // In development, allow all origins
     if (process.env.NODE_ENV !== 'production' || process.env.DEV_MODE === '1') {
       console.log(`DEV MODE: Allowing origin: ${origin}`);
       return callback(null, true);
     }
-    
+
     // In production, check against allowed origins
     if (allowedOrigins.indexOf(origin) !== -1) {
       console.log(`Allowing whitelisted origin: ${origin}`);
@@ -254,8 +255,8 @@ const corsOptions = {
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'HEAD'],
   allowedHeaders: [
-    'Content-Type', 
-    'Authorization', 
+    'Content-Type',
+    'Authorization',
     'X-Requested-With',
     'Accept',
     'Origin',
@@ -290,12 +291,12 @@ app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, x-auth-token, x-access-token');
   res.setHeader('Access-Control-Expose-Headers', 'Content-Range, X-Content-Range, Set-Cookie');
-  
+
   // Handle preflight requests
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
   }
-  
+
   next();
 });
 
@@ -366,9 +367,9 @@ app.use(errorHandler);
 
 // 404 Handler
 app.use((req, res) => {
-  res.status(404).json({ 
+  res.status(404).json({
     success: false,
-    message: 'Route not found' 
+    message: 'Route not found'
   });
 });
 

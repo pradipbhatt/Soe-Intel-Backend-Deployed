@@ -24,10 +24,10 @@ const signup = async (req, res) => {
 
     // Verify Firebase ID token
     const decodedToken = await admin.auth().verifyIdToken(idToken);
-    
+
     // Check if user already exists
     let user = await User.findOne({ uid: decodedToken.uid });
-    
+
     if (user) {
       return res.status(400).json({
         success: false,
@@ -37,7 +37,7 @@ const signup = async (req, res) => {
 
     // Get Firebase user details
     const firebaseUser = await admin.auth().getUser(decodedToken.uid);
-    
+
     // Create new user
     user = await User.create({
       uid: firebaseUser.uid,
@@ -90,10 +90,10 @@ const login = async (req, res) => {
 
     // Verify Firebase ID token
     const decodedToken = await admin.auth().verifyIdToken(idToken);
-    
+
     // Find or create user
     let user = await User.findOne({ uid: decodedToken.uid });
-    
+
     if (!user) {
       user = await User.create({
         uid: decodedToken.uid,
@@ -136,7 +136,7 @@ const login = async (req, res) => {
 const getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select('-__v');
-    
+
     if (!user) {
       return res.status(404).json({
         success: false,
@@ -165,13 +165,20 @@ const getMe = async (req, res) => {
  */
 const updateProfile = async (req, res) => {
   try {
-    const { displayName, bio, phoneNumber, preferences } = req.body;
-    
+    const { displayName, bio, phone, phoneNumber, batch, semester, department, address, interests, preferences } = req.body;
+
     const updateFields = {};
-    if (displayName) updateFields.displayName = displayName;
-    if (bio) updateFields.bio = bio;
-    if (phoneNumber) updateFields.phoneNumber = phoneNumber;
-    if (preferences) updateFields.preferences = preferences;
+    if (displayName !== undefined) updateFields.displayName = displayName;
+    if (bio !== undefined) updateFields.bio = bio;
+    // Handle both 'phone' and 'phoneNumber' for compatibility
+    if (phone !== undefined) updateFields.phone = phone;
+    if (phoneNumber !== undefined) updateFields.phone = phoneNumber;
+    if (batch !== undefined) updateFields.batch = batch;
+    if (semester !== undefined) updateFields.semester = semester;
+    if (department !== undefined) updateFields.department = department;
+    if (address !== undefined) updateFields.address = address;
+    if (interests !== undefined) updateFields.interests = interests;
+    if (preferences !== undefined) updateFields.preferences = preferences;
 
     const user = await User.findByIdAndUpdate(
       req.user._id,
@@ -203,7 +210,7 @@ const deleteAccount = async (req, res) => {
   try {
     // Delete from Firebase
     await admin.auth().deleteUser(req.user.uid);
-    
+
     // Delete from database
     await User.findByIdAndDelete(req.user._id);
 
@@ -238,7 +245,7 @@ const verifyToken = async (req, res) => {
     }
 
     const decodedToken = await admin.auth().verifyIdToken(idToken);
-    
+
     res.status(200).json({
       success: true,
       message: 'Token is valid',
@@ -267,13 +274,13 @@ module.exports = {
   getUserCount: async (req, res) => {
     try {
       const count = await User.countDocuments();
-      return res.status(200).json({ 
+      return res.status(200).json({
         success: true,
-        count 
+        count
       });
     } catch (error) {
       console.error('Get user count failed:', error);
-      return res.status(500).json({ 
+      return res.status(500).json({
         success: false,
         message: 'Failed to fetch user count',
         count: 0
@@ -286,7 +293,7 @@ module.exports = {
       console.log('🔵 Backend: Google auth request received');
       const { idToken, name, email: requestEmail } = req.body;
       console.log('📦 Backend: Request data:', { hasToken: !!idToken, name, email: requestEmail });
-      
+
       // Try token verification with fallback
       let decodedToken;
       try {
@@ -361,11 +368,11 @@ module.exports = {
       console.log('📧 Backend: Email auth request received');
       const { idToken, name } = req.body;
       console.log('📦 Backend: Request data:', { hasToken: !!idToken, name });
-      
+
       console.log('🔐 Backend: Verifying Firebase token...');
       const decodedToken = await admin.auth().verifyIdToken(idToken);
       console.log('✅ Backend: Token verified successfully');
-      
+
       const uid = decodedToken.uid;
       console.log('👤 Backend: User UID:', uid);
       console.log('📧 Backend: User email:', decodedToken.email);
@@ -404,7 +411,7 @@ module.exports = {
   getCurrentUser: async (req, res) => {
     try {
       const { idToken } = req.body;
-      
+
       // Try token verification with fallback
       let decodedToken;
       try {
@@ -539,7 +546,7 @@ module.exports = {
       if (!isSelf && !isAdmin) return res.status(403).json({ message: 'Forbidden' });
 
       await User.findOneAndDelete({ uid });
-      try { await admin.auth().deleteUser(uid); } catch (_) {}
+      try { await admin.auth().deleteUser(uid); } catch (_) { }
       return res.status(200).json({ message: 'User deleted successfully' });
     } catch (error) {
       console.error('Delete user failed:', error.message);
@@ -551,20 +558,20 @@ module.exports = {
   forgotPassword: async (req, res) => {
     try {
       const { email } = req.body;
-      
+
       if (!email) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           success: false,
-          message: 'Email is required' 
+          message: 'Email is required'
         });
       }
 
       // Check if user exists
       const user = await User.findOne({ email });
-      
+
       // For security, always return success even if user doesn't exist
       // This prevents email enumeration attacks
-      
+
       if (user) {
         // Generate password reset link using Firebase
         const resetLink = await admin.auth().generatePasswordResetLink(email, {
@@ -574,7 +581,7 @@ module.exports = {
         // Send email with reset link
         const { sendPasswordResetEmail } = require('../utils/emailService');
         await sendPasswordResetEmail(email, resetLink);
-        
+
         console.log(`✅ Password reset email sent to: ${email}`);
       } else {
         console.log(`⚠️ Password reset requested for non-existent email: ${email}`);
@@ -600,7 +607,7 @@ module.exports = {
   verifyResetToken: async (req, res) => {
     try {
       const { oobCode } = req.body;
-      
+
       if (!oobCode) {
         return res.status(400).json({
           success: false,
@@ -610,7 +617,7 @@ module.exports = {
 
       // Verify the password reset code
       const email = await admin.auth().verifyPasswordResetCode(oobCode);
-      
+
       return res.status(200).json({
         success: true,
         message: 'Reset code is valid',
@@ -630,7 +637,7 @@ module.exports = {
   confirmPasswordReset: async (req, res) => {
     try {
       const { oobCode, newPassword } = req.body;
-      
+
       if (!oobCode || !newPassword) {
         return res.status(400).json({
           success: false,
@@ -640,7 +647,7 @@ module.exports = {
 
       // Confirm the password reset
       await admin.auth().confirmPasswordReset(oobCode, newPassword);
-      
+
       return res.status(200).json({
         success: true,
         message: 'Password has been reset successfully'

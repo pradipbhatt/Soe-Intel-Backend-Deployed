@@ -99,7 +99,7 @@ exports.requestConnection = async (req, res) => {
         data: {
           requestId: conn._id.toString(),
           requesterId: requester.toString(),
-          url: '/connections'
+          url: '/api/connections'
         }
       });
       
@@ -227,7 +227,7 @@ exports.respondRequest = async (req, res) => {
           data: {
             connectionId: conn._id.toString(),
             userId: conn.recipient._id.toString(),
-            url: '/connections'
+            url: '/api/connections'
           }
         });
       } else if (finalAction === 'decline') {
@@ -239,7 +239,7 @@ exports.respondRequest = async (req, res) => {
           type: 'connection_declined',
           data: {
             requestId: conn._id.toString(),
-            url: '/connections'
+            url: '/api/connections'
           }
         });
       }

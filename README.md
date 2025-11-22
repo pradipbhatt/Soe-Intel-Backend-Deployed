@@ -43,12 +43,14 @@ SOE-Intel-Hakathon/
 ## 🛠️ Installation
 
 1. **Install Dependencies**
+
 ```bash
 npm install
 ```
 
 2. **Environment Setup**
-The `.env` file is already configured with:
+   The `.env` file is already configured with:
+
 - MongoDB connection
 - Firebase credentials
 - Cloudinary settings
@@ -58,11 +60,13 @@ The `.env` file is already configured with:
 3. **Start the Server**
 
 Development mode (with auto-reload):
+
 ```bash
 npm run dev
 ```
 
 Production mode:
+
 ```bash
 npm start
 ```
@@ -72,12 +76,15 @@ npm start
 ### Authentication Routes
 
 #### 1. Health Check
+
 ```
 GET /health
 ```
+
 Check if the server is running.
 
 #### 2. Sign Up
+
 ```
 POST /api/auth/signup
 Content-Type: application/json
@@ -88,6 +95,7 @@ Content-Type: application/json
 ```
 
 #### 3. Login
+
 ```
 POST /api/auth/login
 Content-Type: application/json
@@ -98,12 +106,14 @@ Content-Type: application/json
 ```
 
 #### 4. Get Current User Profile
+
 ```
 GET /api/auth/me
 Authorization: Bearer <firebase_id_token>
 ```
 
 #### 5. Update Profile
+
 ```
 PUT /api/auth/profile
 Authorization: Bearer <firebase_id_token>
@@ -121,6 +131,7 @@ Content-Type: application/json
 ```
 
 #### 6. Verify Token
+
 ```
 POST /api/auth/verify-token
 Content-Type: application/json
@@ -131,6 +142,7 @@ Content-Type: application/json
 ```
 
 #### 7. Delete Account
+
 ```
 DELETE /api/auth/account
 Authorization: Bearer <firebase_id_token>
@@ -150,20 +162,23 @@ Authorization: Bearer <firebase_id_token>
 ### Using cURL
 
 **Health Check:**
+
 ```bash
-curl https://soe-intel-backend-deployed.onrender.com/health
+curl http://localhost:5000/api/health
 ```
 
 **Login (after getting Firebase token):**
+
 ```bash
-curl -X POST https://soe-intel-backend-deployed.onrender.com/api/auth/login \
+curl -X POST http://localhost:5000/api/auth/login
   -H "Content-Type: application/json" \
   -d '{"idToken": "your_firebase_token_here"}'
 ```
 
 **Get Profile:**
+
 ```bash
-curl https://soe-intel-backend-deployed.onrender.com/api/auth/me \
+curl http://localhost:5000/api/auth/me \
   -H "Authorization: Bearer your_firebase_token_here"
 ```
 
@@ -179,6 +194,7 @@ curl https://soe-intel-backend-deployed.onrender.com/api/auth/me \
 ## 📊 Database Models
 
 ### User Model
+
 ```javascript
 {
   firebaseUid: String (unique),
@@ -205,6 +221,7 @@ curl https://soe-intel-backend-deployed.onrender.com/api/auth/me \
 ## 🌐 Environment Variables
 
 See `.env` file for all configuration options:
+
 - `PORT` - Server port (default: 5000)
 - `MONGO_URI` - MongoDB connection string
 - `FIREBASE_*` - Firebase configuration
@@ -215,6 +232,7 @@ See `.env` file for all configuration options:
 ## 🚦 Development Mode
 
 In development mode (`DEV_MODE=1`):
+
 - Rate limiting is disabled
 - Detailed error messages are shown
 - CORS allows all origins
@@ -229,6 +247,7 @@ In development mode (`DEV_MODE=1`):
 ## 🤝 Sprint 1 Focus: Authentication
 
 This initial setup focuses on:
+
 - ✅ User registration and login with Firebase
 - ✅ User profile management
 - ✅ Token verification
@@ -246,14 +265,17 @@ This initial setup focuses on:
 ## 🐛 Troubleshooting
 
 **MongoDB Connection Error:**
+
 - Check if MongoDB URI is correct
 - Ensure network access is allowed for your IP
 
 **Firebase Error:**
+
 - Verify Firebase credentials in `.env`
 - Check if Firebase Admin SDK is properly initialized
 
 **Redis Connection Error:**
+
 - Redis is optional; the app will continue without it
 - Verify Redis URL and credentials if you need caching
 
