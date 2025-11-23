@@ -339,6 +339,7 @@ app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/encryption', require('./routes/encryption')); // E2E Encryption key management
 app.use('/api/seo', require('./routes/seo')); // SEO management
+app.use('/api/notices', require('./routes/noticeRoutes')); // Notices management
 
 // Root Route
 app.get('/', (req, res) => {
@@ -357,7 +358,8 @@ app.get('/', (req, res) => {
       chat: '/api/chat',
       notifications: '/api/notifications',
       ai: '/api/ai',
-      seo: '/api/seo'
+      seo: '/api/seo',
+      notices: '/api/notices'
     }
   });
 });

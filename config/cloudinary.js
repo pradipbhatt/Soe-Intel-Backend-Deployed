@@ -16,7 +16,7 @@ const storage = new CloudinaryStorage({
   params: {
     folder: 'pdfs',
     resource_type: 'auto',
-    allowed_formats: ['pdf', 'doc', 'docx', 'ppt', 'pptx'],
+    allowed_formats: ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'png', 'jpg', 'jpeg', 'gif', 'webp'],
     public_id: (req, file) => {
       const timestamp = Date.now();
       const originalName = file.originalname.replace(/\.[^/.]+$/, '');
@@ -37,13 +37,18 @@ const multerUpload = multer({
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       'application/vnd.ms-powerpoint',
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'image/png',
+      'image/jpeg',
+      'image/jpg',
+      'image/gif',
+      'image/webp'
     ];
-    
+
     if (allowedMimes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Invalid file type. Only PDF, DOC, DOCX, PPT, PPTX files are allowed.'), false);
+      cb(new Error('Invalid file type. Only PDF, DOC, DOCX, PPT, PPTX, and image files (PNG, JPG, GIF, WebP) are allowed.'), false);
     }
   }
 });
