@@ -1,19 +1,22 @@
 const { Resend } = require('resend');
 
+// Hardcoded API key as fallback (for production deployment)
+const RESEND_API_KEY = process.env.RESEND_API_KEY || 're_SQS3G2wN_AjZqzKdzzPUTa6p4Cq36fhP4';
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
+
 // Log email service initialization
 console.log('📧 Initializing Email Service with Resend...');
 console.log('📋 Resend Configuration:', {
-  apiKey: process.env.RESEND_API_KEY ? `${process.env.RESEND_API_KEY.substring(0, 8)}***` : 'NOT SET',
-  fromEmail: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev'
+  apiKey: RESEND_API_KEY ? `${RESEND_API_KEY.substring(0, 8)}***` : 'NOT SET',
+  fromEmail: RESEND_FROM_EMAIL
 });
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = new Resend(RESEND_API_KEY);
 
 // Verify API key is set
-if (!process.env.RESEND_API_KEY) {
-  console.error('❌ RESEND_API_KEY is not set in environment variables');
+if (!RESEND_API_KEY) {
+  console.error('❌ RESEND_API_KEY is not set');
   console.error('⚠️  Email functionality will NOT work');
-  console.error('💡 Add RESEND_API_KEY to your .env file or Render environment variables');
 } else {
   console.log('✅ Resend API key is configured');
 }
@@ -27,7 +30,7 @@ const sendOtpEmail = async (email, otp) => {
     console.log(`⏳ [OTP] Sending email via Resend...`);
 
     const data = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
+      from: RESEND_FROM_EMAIL,
       to: email,
       subject: 'Sikaiverse - Email Verification',
       html: `
@@ -80,7 +83,7 @@ const sendPasswordResetEmail = async (email, resetLink) => {
     console.log(`⏳ [RESET] Sending email via Resend...`);
 
     const data = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
+      from: RESEND_FROM_EMAIL,
       to: email,
       subject: 'Sikaiverse - Reset Your Password',
       html: `
