@@ -18,7 +18,10 @@ const {
   deleteUser,
   forgotPassword,
   verifyResetToken,
-  confirmPasswordReset
+
+  confirmPasswordReset,
+  sendOtp,
+  verifyOtp
 } = require('../controllers/authController');
 const { verifyFirebaseToken, isAdmin } = require('../middleware/auth');
 const verifyTokenMiddleware = require('../middleware/verifyToken');
@@ -153,5 +156,9 @@ router.post(
   ],
   confirmPasswordReset
 );
+
+// OTP Routes
+router.post('/send-otp', sendOtp);
+router.post('/verify-otp', verifyOtp);
 
 module.exports = router;

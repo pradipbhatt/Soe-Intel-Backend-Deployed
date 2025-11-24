@@ -1,6 +1,9 @@
 const { admin } = require('../config/firebase');
 const User = require('../models/User');
 const { validationResult } = require('express-validator');
+const Otp = require('../models/Otp');
+const { sendOtpEmail } = require('../utils/emailService');
+
 
 // Added endpoints to mirror Reference auth (google/email/user/users/stats/update/delete)
 // while keeping existing signup/login/profile endpoints intact.
@@ -208,8 +211,13 @@ const updateProfile = async (req, res) => {
  */
 const deleteAccount = async (req, res) => {
   try {
-    // Delete from Firebase
-    await admin.auth().deleteUser(req.user.uid);
+    // Try to delete from Firebase, but don't block if it fails (e.g. missing service account)
+    try {
+      await admin.auth().deleteUser(req.user.uid);
+    } catch (firebaseError) {
+      console.warn('Warning: Failed to delete user from Firebase:', firebaseError.message);
+      // Continue to delete from MongoDB
+    }
 
     // Delete from database
     await User.findByIdAndDelete(req.user._id);
@@ -264,6 +272,104 @@ const verifyToken = async (req, res) => {
   }
 };
 
+/**
+ * @route   POST /api/auth/send-otp
+ * @desc    Send OTP for email verification
+ * @access  Public
+ */
+const sendOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email is required'
+      });
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'User already exists'
+      });
+    }
+
+    // Generate 6-digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Save OTP to database
+    await Otp.create({ email, otp });
+
+    // Send email
+    const emailSent = await sendOtpEmail(email, otp);
+
+    if (!emailSent) {
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to send OTP email'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'OTP sent successfully'
+    });
+  } catch (error) {
+    console.error('Send OTP error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error sending OTP',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+/**
+ * @route   POST /api/auth/verify-otp
+ * @desc    Verify OTP
+ * @access  Public
+ */
+const verifyOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email and OTP are required'
+      });
+    }
+
+    // Find OTP
+    const otpRecord = await Otp.findOne({ email, otp });
+
+    if (!otpRecord) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired OTP'
+      });
+    }
+
+    // Delete OTP after successful verification (optional, but good for security)
+    // await Otp.deleteOne({ _id: otpRecord._id });
+
+    res.status(200).json({
+      success: true,
+      message: 'OTP verified successfully'
+    });
+  } catch (error) {
+    console.error('Verify OTP error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error verifying OTP',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
 module.exports = {
   signup,
   login,
@@ -271,6 +377,9 @@ module.exports = {
   updateProfile,
   deleteAccount,
   verifyToken,
+  sendOtp,
+  verifyOtp,
+
   getUserCount: async (req, res) => {
     try {
       const count = await User.countDocuments();
@@ -595,6 +704,15 @@ module.exports = {
 
     } catch (error) {
       console.error('Forgot password error:', error);
+
+      if (error.codePrefix === 'app' && error.errorInfo?.code === 'app/invalid-credential') {
+        return res.status(500).json({
+          success: false,
+          message: 'Server configuration error: Missing Firebase Service Account. Please contact support.',
+          error: process.env.NODE_ENV === 'development' ? 'Missing serviceAccountKey.json or invalid credentials' : undefined
+        });
+      }
+
       return res.status(500).json({
         success: false,
         message: 'Failed to process password reset request',
