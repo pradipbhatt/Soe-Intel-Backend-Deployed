@@ -1,5 +1,14 @@
 const nodemailer = require('nodemailer');
 
+// Log email service initialization
+console.log('📧 Initializing Email Service...');
+console.log('📋 SMTP Configuration:', {
+  host: process.env.SMTP_HOST,
+  port: process.env.SMTP_PORT || 587,
+  secure: process.env.SMTP_PORT == 465,
+  user: process.env.SMTP_USER ? `${process.env.SMTP_USER.substring(0, 3)}***` : 'NOT SET'
+});
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: process.env.SMTP_PORT || 587,
@@ -10,19 +19,36 @@ const transporter = nodemailer.createTransport({
   },
   tls: {
     rejectUnauthorized: false // Helps with some self-signed cert issues in dev/render
-  }
+  },
+  connectionTimeout: 10000, // 10 seconds
+  greetingTimeout: 10000,
+  socketTimeout: 10000
 });
 
-// Verify connection configuration
+// Verify connection configuration on startup
+console.log('🔍 Verifying SMTP connection...');
 transporter.verify(function (error, success) {
   if (error) {
-    console.log('❌ SMTP Connection Error:', error);
+    console.error('❌ SMTP Connection Failed:', {
+      code: error.code,
+      command: error.command,
+      message: error.message,
+      syscall: error.syscall
+    });
+    console.error('⚠️  Email functionality will NOT work. Common causes:');
+    console.error('   1. Cloud provider (Render) blocks SMTP ports (25, 465, 587)');
+    console.error('   2. Invalid SMTP credentials');
+    console.error('   3. Gmail blocking data center IPs');
+    console.error('💡 Solution: Use Resend/SendGrid API instead of SMTP');
   } else {
-    console.log('✅ SMTP Server is ready to take our messages');
+    console.log('✅ SMTP Server is ready to send emails');
   }
 });
 
 const sendOtpEmail = async (email, otp) => {
+  console.log(`📨 [OTP] Attempting to send OTP to: ${email}`);
+  console.log(`📨 [OTP] Using SMTP: ${process.env.SMTP_HOST}:${process.env.SMTP_PORT}`);
+
   const mailOptions = {
     from: process.env.SMTP_USER,
     to: email,
@@ -38,17 +64,47 @@ const sendOtpEmail = async (email, otp) => {
     `
   };
 
+  const startTime = Date.now();
   try {
-    await transporter.sendMail(mailOptions);
-    console.log(`OTP sent to ${email}`);
+    console.log(`⏳ [OTP] Connecting to SMTP server...`);
+    const info = await transporter.sendMail(mailOptions);
+    const duration = Date.now() - startTime;
+
+    console.log(`✅ [OTP] Email sent successfully in ${duration}ms`);
+    console.log(`✅ [OTP] Message ID: ${info.messageId}`);
+    console.log(`✅ [OTP] Response: ${info.response}`);
     return true;
   } catch (error) {
-    console.error('Error sending email:', error);
+    const duration = Date.now() - startTime;
+
+    console.error(`❌ [OTP] Email failed after ${duration}ms`);
+    console.error(`❌ [OTP] Error details:`, {
+      code: error.code,
+      command: error.command,
+      message: error.message,
+      syscall: error.syscall,
+      errno: error.errno
+    });
+
+    // Provide specific error guidance
+    if (error.code === 'ETIMEDOUT') {
+      console.error('⚠️  [OTP] Connection timeout - SMTP port is likely blocked by cloud provider');
+      console.error('💡 [OTP] Render blocks ports 25, 465, 587 to prevent spam');
+      console.error('💡 [OTP] Solution: Switch to Resend API (resend.com) - free tier available');
+    } else if (error.code === 'EAUTH') {
+      console.error('⚠️  [OTP] Authentication failed - check SMTP credentials');
+    } else if (error.code === 'ECONNREFUSED') {
+      console.error('⚠️  [OTP] Connection refused - SMTP server may be down or unreachable');
+    }
+
     return false;
   }
 };
 
 const sendPasswordResetEmail = async (email, resetLink) => {
+  console.log(`📨 [RESET] Attempting to send password reset to: ${email}`);
+  console.log(`📨 [RESET] Using SMTP: ${process.env.SMTP_HOST}:${process.env.SMTP_PORT}`);
+
   const mailOptions = {
     from: process.env.SMTP_USER,
     to: email,
@@ -64,12 +120,39 @@ const sendPasswordResetEmail = async (email, resetLink) => {
     `
   };
 
+  const startTime = Date.now();
   try {
-    await transporter.sendMail(mailOptions);
-    console.log(`Password reset email sent to ${email}`);
+    console.log(`⏳ [RESET] Connecting to SMTP server...`);
+    const info = await transporter.sendMail(mailOptions);
+    const duration = Date.now() - startTime;
+
+    console.log(`✅ [RESET] Email sent successfully in ${duration}ms`);
+    console.log(`✅ [RESET] Message ID: ${info.messageId}`);
+    console.log(`✅ [RESET] Response: ${info.response}`);
     return true;
   } catch (error) {
-    console.error('Error sending password reset email:', error);
+    const duration = Date.now() - startTime;
+
+    console.error(`❌ [RESET] Email failed after ${duration}ms`);
+    console.error(`❌ [RESET] Error details:`, {
+      code: error.code,
+      command: error.command,
+      message: error.message,
+      syscall: error.syscall,
+      errno: error.errno
+    });
+
+    // Provide specific error guidance
+    if (error.code === 'ETIMEDOUT') {
+      console.error('⚠️  [RESET] Connection timeout - SMTP port is likely blocked by cloud provider');
+      console.error('💡 [RESET] Render blocks ports 25, 465, 587 to prevent spam');
+      console.error('💡 [RESET] Solution: Switch to Resend API (resend.com) - free tier available');
+    } else if (error.code === 'EAUTH') {
+      console.error('⚠️  [RESET] Authentication failed - check SMTP credentials');
+    } else if (error.code === 'ECONNREFUSED') {
+      console.error('⚠️  [RESET] Connection refused - SMTP server may be down or unreachable');
+    }
+
     return false;
   }
 };
