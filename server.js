@@ -21,6 +21,10 @@ connectDB();
 // Initialize Firebase (optional)
 initializeFirebase();
 
+// Trust proxy - Required for Render/Heroku/AWS and other reverse proxies
+// This allows express-rate-limit to get the real client IP from X-Forwarded-For header
+app.set('trust proxy', 1);
+
 // Initialize Socket.IO with enhanced CORS
 const io = new Server(server, {
   cors: {
@@ -233,22 +237,29 @@ const corsOptions = {
 
     // Allow requests with no origin (like mobile apps, curl, or same-origin)
     if (!origin) {
-      console.log('Request with no origin - allowing');
+      if (process.env.NODE_ENV !== 'production') {
+        console.log('Request with no origin - allowing');
+      }
       return callback(null, true);
     }
 
     // In development, allow all origins
     if (process.env.NODE_ENV !== 'production' || process.env.DEV_MODE === '1') {
-      console.log(`DEV MODE: Allowing origin: ${origin}`);
+      if (process.env.DEV_MODE === '1') {
+        console.log(`DEV MODE: Allowing origin: ${origin}`);
+      }
       return callback(null, true);
     }
 
     // In production, check against allowed origins
     if (allowedOrigins.indexOf(origin) !== -1) {
-      console.log(`Allowing whitelisted origin: ${origin}`);
+      // Only log in production if debugging is needed
+      if (process.env.DEBUG_CORS === '1') {
+        console.log(`✅ Allowing whitelisted origin: ${origin}`);
+      }
       callback(null, true);
     } else {
-      console.warn(`CORS blocked origin: ${origin}`);
+      console.warn(`⚠️  CORS blocked origin: ${origin}`);
       callback(null, true); // Still allow but log warning
     }
   },

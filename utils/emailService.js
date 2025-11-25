@@ -23,7 +23,9 @@ if (!RESEND_API_KEY) {
 
 const sendOtpEmail = async (email, otp) => {
   console.log(`📨 [OTP] Attempting to send OTP to: ${email}`);
+  console.log(`📨 [OTP] OTP value: ${otp}`);
   console.log(`📨 [OTP] Using Resend API`);
+  console.log(`📨 [OTP] From Email: ${RESEND_FROM_EMAIL}`);
 
   const startTime = Date.now();
   try {
@@ -46,17 +48,24 @@ const sendOtpEmail = async (email, otp) => {
 
     const duration = Date.now() - startTime;
     console.log(`✅ [OTP] Email sent successfully in ${duration}ms`);
-    console.log(`✅ [OTP] Email ID: ${data.id}`);
+    console.log(`📦 [OTP] Full Response:`, JSON.stringify(data, null, 2));
+    console.log(`✅ [OTP] Email ID: ${data?.data?.id || data?.id || 'N/A'}`);
     return true;
   } catch (error) {
     const duration = Date.now() - startTime;
 
     console.error(`❌ [OTP] Email failed after ${duration}ms`);
+    console.error(`❌ [OTP] Error Type: ${error.constructor.name}`);
     console.error(`❌ [OTP] Error details:`, {
       name: error.name,
       message: error.message,
-      statusCode: error.statusCode
+      statusCode: error.statusCode,
+      code: error.code
     });
+    console.error(`📦 [OTP] Full Error Object:`, JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+    if (error.stack) {
+      console.error(`📚 [OTP] Stack Trace:`, error.stack);
+    }
 
     // Provide specific error guidance
     if (error.message?.includes('API key')) {
@@ -76,7 +85,9 @@ const sendOtpEmail = async (email, otp) => {
 
 const sendPasswordResetEmail = async (email, resetLink) => {
   console.log(`📨 [RESET] Attempting to send password reset to: ${email}`);
+  console.log(`📨 [RESET] Reset Link: ${resetLink}`);
   console.log(`📨 [RESET] Using Resend API`);
+  console.log(`📨 [RESET] From Email: ${RESEND_FROM_EMAIL}`);
 
   const startTime = Date.now();
   try {
@@ -99,17 +110,24 @@ const sendPasswordResetEmail = async (email, resetLink) => {
 
     const duration = Date.now() - startTime;
     console.log(`✅ [RESET] Email sent successfully in ${duration}ms`);
-    console.log(`✅ [RESET] Email ID: ${data.id}`);
+    console.log(`📦 [RESET] Full Response:`, JSON.stringify(data, null, 2));
+    console.log(`✅ [RESET] Email ID: ${data?.data?.id || data?.id || 'N/A'}`);
     return true;
   } catch (error) {
     const duration = Date.now() - startTime;
 
     console.error(`❌ [RESET] Email failed after ${duration}ms`);
+    console.error(`❌ [RESET] Error Type: ${error.constructor.name}`);
     console.error(`❌ [RESET] Error details:`, {
       name: error.name,
       message: error.message,
-      statusCode: error.statusCode
+      statusCode: error.statusCode,
+      code: error.code
     });
+    console.error(`📦 [RESET] Full Error Object:`, JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+    if (error.stack) {
+      console.error(`📚 [RESET] Stack Trace:`, error.stack);
+    }
 
     // Provide specific error guidance
     if (error.message?.includes('API key')) {
