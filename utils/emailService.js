@@ -20,74 +20,7 @@ if (SENDGRID_API_KEY) {
     console.error('⚠️  Email functionality will NOT work');
 }
 
-const sendOtpEmail = async (email, otp) => {
-    console.log(`📨 [OTP] Attempting to send OTP to: ${email}`);
-    console.log(`📨 [OTP] OTP value: ${otp}`);
-    console.log(`📨 [OTP] Using SendGrid API`);
-    console.log(`📨 [OTP] From Email: ${SENDGRID_FROM_EMAIL}`);
-
-    const startTime = Date.now();
-    try {
-        console.log(`⏳ [OTP] Sending email via SendGrid...`);
-
-        const msg = {
-            to: email,
-            from: SENDGRID_FROM_EMAIL,
-            subject: 'Sikaiverse - Email Verification',
-            html: `
-        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
-          <h2 style="color: #6d28d9;">Email Verification</h2>
-          <p>Your OTP for Sikaiverse verification is:</p>
-          <h1 style="font-size: 32px; letter-spacing: 5px; color: #333;">${otp}</h1>
-          <p>This OTP is valid for 5 minutes.</p>
-          <p>If you did not request this, please ignore this email.</p>
-        </div>
-      `
-        };
-
-        const response = await sgMail.send(msg);
-
-        const duration = Date.now() - startTime;
-        console.log(`✅ [OTP] Email sent successfully in ${duration}ms`);
-        console.log(`📦 [OTP] Response Status:`, response[0].statusCode);
-        console.log(`✅ [OTP] Message ID: ${response[0].headers['x-message-id'] || 'N/A'}`);
-        return true;
-    } catch (error) {
-        const duration = Date.now() - startTime;
-
-        console.error(`❌ [OTP] Email failed after ${duration}ms`);
-        console.error(`❌ [OTP] Error Type: ${error.constructor.name}`);
-        console.error(`❌ [OTP] Error details:`, {
-            name: error.name,
-            message: error.message,
-            code: error.code,
-            statusCode: error.response?.statusCode
-        });
-
-        // Log response body if available
-        if (error.response?.body) {
-            console.error(`📦 [OTP] Error Response:`, JSON.stringify(error.response.body, null, 2));
-        }
-
-        if (error.stack) {
-            console.error(`📚 [OTP] Stack Trace:`, error.stack);
-        }
-
-        // Provide specific error guidance
-        if (error.code === 401 || error.response?.statusCode === 401) {
-            console.error('⚠️  [OTP] Invalid or missing API key');
-            console.error('💡 [OTP] Check that SENDGRID_API_KEY is set correctly');
-        } else if (error.code === 403 || error.response?.statusCode === 403) {
-            console.error('⚠️  [OTP] Sender verification required');
-            console.error('💡 [OTP] Verify your sender email at sendgrid.com/settings/sender_auth');
-        } else if (error.response?.statusCode === 429) {
-            console.error('⚠️  [OTP] Rate limit exceeded');
-            console.error('💡 [OTP] Free tier: 100 emails/day');
-        }
-
-        return false;
-    }
-};
+// OTP email function removed - using Firebase email verification instead
 
 const sendPasswordResetEmail = async (email, resetLink) => {
     console.log(`📨 [RESET] Attempting to send password reset to: ${email}`);
@@ -158,4 +91,4 @@ const sendPasswordResetEmail = async (email, resetLink) => {
     }
 };
 
-module.exports = { sendOtpEmail, sendPasswordResetEmail };
+module.exports = { sendPasswordResetEmail };

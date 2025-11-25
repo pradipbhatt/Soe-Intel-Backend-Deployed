@@ -18,10 +18,7 @@ const {
   deleteUser,
   forgotPassword,
   verifyResetToken,
-
-  confirmPasswordReset,
-  sendOtp,
-  verifyOtp
+  confirmPasswordReset
 } = require('../controllers/authController');
 const { verifyFirebaseToken, isAdmin } = require('../middleware/auth');
 const verifyTokenMiddleware = require('../middleware/verifyToken');
@@ -157,8 +154,6 @@ router.post(
   confirmPasswordReset
 );
 
-// OTP Routes
-router.post('/send-otp', sendOtp);
-router.post('/verify-otp', verifyOtp);
+// OTP Routes removed - using Firebase email verification instead
 
 module.exports = router;
