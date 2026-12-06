@@ -24,6 +24,32 @@ const pdfUpload = multer({
   limits: { fileSize: 30 * 1024 * 1024 },
 });
 
+// Fallback extractor (modern pdf.js) for PDFs pdf-parse cannot read.
+const extractWithPdfjs = async (buffer) => {
+  const pdfjs = require('pdfjs-dist/legacy/build/pdf.js');
+  const document = await pdfjs.getDocument({
+    data: new Uint8Array(buffer),
+    useSystemFonts: true,
+    isEvalSupported: false,
+    disableFontFace: true,
+  }).promise;
+  try {
+    const pages = [];
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const content = await page.getTextContent();
+      pages.push(
+        content.items
+          .map((item) => (item && typeof item.str === 'string' ? item.str : ''))
+          .join(' ')
+      );
+    }
+    return { text: pages.join('\n'), pages: document.numPages };
+  } finally {
+    await document.destroy();
+  }
+};
+
 // Initialize Google Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
@@ -98,21 +124,79 @@ router.post('/chat', async (req, res) => {
  * POST /api/ai/extract
  * Multipart PDF upload -> plain text, used by the practice page.
  */
-router.post('/extract', aiLimiter, pdfUpload.single('file'), async (req, res) => {
-  try {
+router.post(
+  '/extract',
+  aiLimiter,
+  (req, res, next) => {
+    pdfUpload.single('file')(req, res, (err) => {
+      if (!err) return next();
+      console.error('PDF upload failed:', err.code || err.name, err.message);
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(413).json({ error: 'This PDF is larger than 30 MB' });
+      }
+      return res.status(400).json({ error: 'The PDF upload could not be read' });
+    });
+  },
+  async (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     if (req.file.mimetype !== 'application/pdf') {
       return res.status(400).json({ error: 'Only PDF files are supported' });
     }
-    const parsed = await pdfParse(req.file.buffer);
-    const text = (parsed.text || '').trim();
-    if (!text) return res.status(422).json({ error: 'No selectable text found (scanned PDF?)' });
-    res.json({ text: text.slice(0, 200000), pages: parsed.numpages });
-  } catch (error) {
-    console.error('PDF extract failed:', error.message);
-    res.status(500).json({ error: 'Could not read this PDF' });
+    if (!req.file.buffer.subarray(0, 5).equals(Buffer.from('%PDF-'))) {
+      return res.status(422).json({ error: 'This file is not a valid PDF' });
+    }
+    let text = '';
+    let pages = 0;
+    let primaryError = null;
+
+    try {
+      const parsed = await pdfParse(req.file.buffer);
+      text = (parsed.text || '').trim();
+      pages = parsed.numpages;
+    } catch (error) {
+      primaryError = error;
+      const message = String((error && error.message) || error);
+      console.error(
+        'pdf-parse failed, trying pdfjs fallback:',
+        (error && error.name) || 'Error',
+        message
+      );
+      if (/password|encrypt/i.test(message)) {
+        return res.status(422).json({
+          error: 'This PDF is password protected. Remove the password and try again'
+        });
+      }
+    }
+
+    if (!text) {
+      try {
+        const fallback = await extractWithPdfjs(req.file.buffer);
+        text = (fallback.text || '').trim();
+        pages = fallback.pages || pages;
+      } catch (error) {
+        console.error(
+          'pdfjs fallback failed:',
+          (error && error.name) || 'Error',
+          String((error && error.message) || error)
+        );
+      }
+    }
+
+    if (!text) {
+      if (!primaryError) {
+        return res.status(422).json({ error: 'No selectable text found (scanned PDF?)' });
+      }
+      return res.status(500).json({
+        error: 'Could not read this PDF',
+        ...(process.env.NODE_ENV !== 'production'
+          ? { reason: String((primaryError && primaryError.message) || primaryError) }
+          : {})
+      });
+    }
+
+    res.json({ text: text.slice(0, 200000), pages });
   }
-});
+);
 
 router.post('/document', aiLimiter, async (req, res) => {
   try {

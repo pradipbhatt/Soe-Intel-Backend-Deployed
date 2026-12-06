@@ -591,6 +591,7 @@ exports.getFriendsList = async (req, res) => {
 
 module.exports = {
   getOrCreateDirectConversation: exports.getOrCreateDirectConversation,
+  getConversation: exports.getConversation,
   createGroup: exports.createGroup,
   listConversations: exports.listConversations,
   sendMessage: exports.sendMessage,

@@ -29,23 +29,31 @@ initializeFirebase();
 // This allows express-rate-limit to get the real client IP from X-Forwarded-For header
 app.set('trust proxy', 1);
 
+// Browser origins allowed to call this API. Keep this closed: no wildcard.
+const CORS_ALLOWED_ORIGINS = [
+  'https://soeintel.vercel.app',
+  'https://soe-intel.vercel.app',
+  'https://sikaiverse.vercel.app',
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:3001',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  process.env.FRONTEND_URL
+].filter(Boolean);
+
+// Vercel preview deployments of the frontend-next project.
+const VERCEL_PREVIEW_PATTERN = /^https:\/\/frontend-next-[a-z0-9-]+\.vercel\.app$/;
+
+const isAllowedOrigin = (origin) =>
+  CORS_ALLOWED_ORIGINS.includes(origin) || VERCEL_PREVIEW_PATTERN.test(origin);
+
 // Initialize Socket.IO with enhanced CORS
 const io = new Server(server, {
   cors: {
     origin: function (origin, callback) {
-      const allowedOrigins = [
-        'http://localhost:3000',
-        'http://localhost:3001',
-        'http://127.0.0.1:3000',
-        'http://127.0.0.1:3001',
-        'http://localhost:5173',
-        'http://127.0.0.1:5173',
-        'https://sikaiverse.vercel.app',
-        'https://soe-intel.vercel.app',
-        process.env.FRONTEND_URL
-      ].filter(Boolean);
-
-      // Allow requests with no origin
+      // Allow requests with no origin (server-to-server, native apps)
       if (!origin) return callback(null, true);
 
       // In development, allow all origins
@@ -53,13 +61,12 @@ const io = new Server(server, {
         return callback(null, true);
       }
 
-      // In production, check against allowed origins
-      if (allowedOrigins.indexOf(origin) !== -1) {
-        callback(null, true);
-      } else {
-        console.warn(`Socket.IO CORS blocked origin: ${origin}`);
-        callback(null, true); // Still allow but log warning
+      if (isAllowedOrigin(origin)) {
+        return callback(null, true);
       }
+
+      console.warn(`Socket.IO CORS blocked origin: ${origin}`);
+      return callback(null, false);
     },
     credentials: true,
     methods: ['GET', 'POST'],
@@ -398,17 +405,6 @@ app.use(mongoSanitize());
 // CORS Configuration - Enhanced for better compatibility
 const corsOptions = {
   origin: function (origin, callback) {
-    const allowedOrigins = [
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://127.0.0.1:3000',
-      'http://127.0.0.1:3001',
-      'http://localhost:5173',
-      'http://127.0.0.1:5173',
-      'https://sikaiverse.vercel.app',
-      process.env.FRONTEND_URL
-    ].filter(Boolean);
-
     // Allow requests with no origin (like mobile apps, curl, or same-origin)
     if (!origin) {
       if (process.env.NODE_ENV !== 'production') {
@@ -425,17 +421,16 @@ const corsOptions = {
       return callback(null, true);
     }
 
-    // In production, check against allowed origins
-    if (allowedOrigins.indexOf(origin) !== -1) {
-      // Only log in production if debugging is needed
+    // In production, only allow the known app origins (and Vercel previews)
+    if (isAllowedOrigin(origin)) {
       if (process.env.DEBUG_CORS === '1') {
         console.log(`✅ Allowing whitelisted origin: ${origin}`);
       }
-      callback(null, true);
-    } else {
-      console.warn(`⚠️  CORS blocked origin: ${origin}`);
-      callback(null, true); // Still allow but log warning
+      return callback(null, true);
     }
+
+    console.warn(`⚠️  CORS blocked origin: ${origin}`);
+    return callback(null, false);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'HEAD'],
@@ -461,26 +456,31 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-// Additional CORS headers middleware for extra compatibility
+// Additional CORS headers middleware for extra compatibility.
+// Never reflects arbitrary origins: only the allowlist (or dev mode) gets headers.
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
+  const allowAll = process.env.NODE_ENV !== 'production' || process.env.DEV_MODE === '1';
+  const allowed = !origin || allowAll || isAllowedOrigin(origin);
+
+  if (allowed) {
+    if (origin) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+    } else {
+      // For requests without origin (same-origin or server-to-server), set a
+      // default allowed origin instead of '*' when credentials are enabled
+      res.setHeader('Access-Control-Allow-Origin', process.env.FRONTEND_URL || 'http://localhost:3000');
+    }
     res.setHeader('Access-Control-Allow-Credentials', 'true');
-  } else {
-    // For requests without origin (like same-origin or server-to-server), 
-    // set a default allowed origin instead of '*' when credentials are enabled
-    const defaultOrigin = process.env.FRONTEND_URL || 'http://localhost:3000';
-    res.setHeader('Access-Control-Allow-Origin', defaultOrigin);
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, x-auth-token, x-access-token, x-recaptcha-token');
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Range, X-Content-Range, Set-Cookie');
   }
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, x-auth-token, x-access-token, x-recaptcha-token');
-  res.setHeader('Access-Control-Expose-Headers', 'Content-Range, X-Content-Range, Set-Cookie');
 
   // Handle preflight requests
   if (req.method === 'OPTIONS') {
-    return res.sendStatus(204);
+    return res.sendStatus(allowed ? 204 : 403);
   }
 
   next();
