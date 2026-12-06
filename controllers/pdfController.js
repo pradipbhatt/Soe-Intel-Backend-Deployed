@@ -47,7 +47,7 @@ const uploadPdf = async (req, res) => {
       });
     }
 
-    const { title, semester, batch, label, type, category, subject, description } = req.body;
+    const { title, semester, batch, label, type, category, subject, description, faculty } = req.body;
     
     // Get user from verifyToken middleware
     if (!req.user || !req.user._id) {
@@ -90,6 +90,7 @@ const uploadPdf = async (req, res) => {
       label: label?.trim() || 'Theory',
       type: type?.trim() || 'Notes',
       category: category?.trim() || '',
+      faculty: faculty?.trim() || '',
       subject: subject?.trim() || '',
       description: description?.trim() || '',
       uploadType: 'file',
@@ -126,7 +127,7 @@ const uploadPdf = async (req, res) => {
 // Upload PDF from Google Drive URL
 const uploadPdfFromUrl = async (req, res) => {
   try {
-    const { title, semester, batch, label, type, category, subject, description, googleDriveUrl, googleDriveId } = req.body;
+    const { title, semester, batch, label, type, category, subject, description, googleDriveUrl, googleDriveId, faculty } = req.body;
     
     // Get user from verifyToken middleware
     if (!req.user || !req.user._id) {
@@ -178,6 +179,7 @@ const uploadPdfFromUrl = async (req, res) => {
       label: label?.trim() || 'Theory',
       type: type?.trim() || 'Notes',
       category: category?.trim() || '',
+      faculty: faculty?.trim() || '',
       subject: subject?.trim() || '',
       description: description?.trim() || '',
       uploadType: 'url',
@@ -226,6 +228,7 @@ const getAllPdfs = async (req, res) => {
     label = '',
     type = '',
     category = '',
+    faculty = '',
     subject = '',
     sortBy = 'uploadedAt',
     sortOrder = 'desc',
@@ -245,7 +248,8 @@ const getAllPdfs = async (req, res) => {
         { label: searchRegex },
         { type: searchRegex },
         { batch: searchRegex },
-        { category: searchRegex }
+        { category: searchRegex },
+        { faculty: searchRegex }
       ];
     }
 
@@ -255,6 +259,7 @@ const getAllPdfs = async (req, res) => {
     if (label) query.label = label;
     if (type) query.type = type;
     if (category) query.category = category;
+    if (faculty) query.faculty = faculty;
     if (subject) query.subject = { $regex: subject, $options: 'i' };
     if (minRating > 0) query.ratingAverage = { $gte: parseFloat(minRating) };
 
@@ -292,6 +297,7 @@ const getAllPdfs = async (req, res) => {
         label,
         type,
         category,
+        faculty,
         subject,
         sortBy,
         sortOrder
@@ -309,12 +315,13 @@ const getAllPdfs = async (req, res) => {
 // Get filter metadata (available options)
 const getFilterMetadata = async (req, res) => {
   try {
-    const [semesters, batches, labels, types, categories, subjects] = await Promise.all([
+    const [semesters, batches, labels, types, categories, faculties, subjects] = await Promise.all([
       Pdf.distinct('semester'),
       Pdf.distinct('batch'),
       Pdf.distinct('label'),
       Pdf.distinct('type'),
       Pdf.distinct('category'),
+      Pdf.distinct('faculty'),
       Pdf.distinct('subject')
     ]);
 
@@ -492,7 +499,7 @@ const deletePdf = async (req, res) => {
 // Update PDF
 const updatePdf = async (req, res) => {
   try {
-    const { title, semester, batch, label, type, category, subject, description } = req.body;
+    const { title, semester, batch, label, type, category, subject, description, faculty } = req.body;
     const pdfId = req.params.id || req.body.pdfId;
 
     if (!pdfId) {

@@ -35,6 +35,11 @@ const pdfSchema = new mongoose.Schema({
     required: true,
     enum: ['Notes', 'PYQs', 'Syllabus', 'Lab Manual', 'Textbook', 'Question Bank', 'Study Guide', 'Question Paper', 'Exam', 'Assignment', 'Project Report']
   },
+  faculty: {
+    type: String,
+    default: '',
+    trim: true
+  },
   category: { 
     type: String, 
     default: '',
