@@ -78,8 +78,8 @@ exports.listConversations = async (req, res) => {
     }
 
     const items = await Conversation.find(filter)
-      .populate('members', 'displayName photoURL email uid')
-      .populate('createdBy', 'displayName photoURL email uid')
+      .populate('members', 'displayName photoURL uid')
+      .populate('createdBy', 'displayName photoURL uid')
       .sort({ lastMessageAt: -1, _id: -1 })
       .limit(pageSize + 1)
       .lean();
@@ -97,7 +97,7 @@ exports.listConversations = async (req, res) => {
       
       const lastMessage = await Message.findOne({ conversation: convo._id })
         .sort({ createdAt: -1 })
-        .populate('sender', 'displayName photoURL email uid')
+        .populate('sender', 'displayName photoURL uid')
         .lean();
 
       return {
@@ -233,7 +233,7 @@ exports.listMessages = async (req, res) => {
     }
 
     const items = await Message.find(filter)
-      .populate('sender', 'displayName photoURL email uid')
+      .populate('sender', 'displayName photoURL uid')
       .sort({ createdAt: -1, _id: -1 })
       .limit(pageSize + 1)
       .lean();
@@ -508,7 +508,7 @@ exports.searchMessages = async (req, res) => {
     })
     .sort({ createdAt: -1 })
     .limit(parseInt(limit))
-    .populate('sender', 'uid displayName email photoURL');
+    .populate('sender', 'uid displayName photoURL');
 
     res.json({
       success: true,
@@ -533,8 +533,8 @@ exports.getFriendsList = async (req, res) => {
       status: 'accepted',
       $or: [{ requester: userId }, { recipient: userId }]
     })
-    .populate('requester', 'uid displayName email photoURL')
-    .populate('recipient', 'uid displayName email photoURL')
+    .populate('requester', 'uid displayName photoURL')
+    .populate('recipient', 'uid displayName photoURL')
     .lean();
     
     // Filter out null users and extract the friend (other user)

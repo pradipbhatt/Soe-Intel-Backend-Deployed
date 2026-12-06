@@ -4,6 +4,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const helmet = require('helmet');
+const compression = require('compression');
 const mongoSanitize = require('express-mongo-sanitize');
 const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db');
@@ -485,20 +486,41 @@ app.use((req, res, next) => {
 });
 
 // Body Parser Middleware
+app.use(compression());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Handle preflight requests explicitly
 app.options('*', cors());
 
-// Rate Limiting (disabled in dev mode)
+// Rate Limiting (disabled in dev mode and never applied to loopback requests,
+// so local development and curl testing can't lock the machine out)
+const isLoopback = (req) => {
+  const ip = req.ip || '';
+  return ip === '::1' || ip === '127.0.0.1' || ip.startsWith('::ffff:127.0.0.1');
+};
+
 if (process.env.DEV_MODE !== '1') {
+  // General API traffic: a single page can make 5-10 calls.
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: 1000,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: isLoopback,
     message: 'Too many requests from this IP. Please try again later.'
   });
+  // Credentials are much more sensitive: keep this tight.
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 40,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: isLoopback,
+    message: 'Too many authentication attempts. Try again in a few minutes.'
+  });
   app.use('/api/', limiter);
+  app.use('/api/auth/', authLimiter);
 }
 
 // Health Check Route
@@ -509,6 +531,18 @@ app.get('/health', (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+// Cacheable public GET responses (safe: no per-user data on these routes).
+const publicCache = (maxAge) => (req, res, next) => {
+  if (req.method === 'GET') {
+    res.set('Cache-Control', `public, max-age=${maxAge}, stale-while-revalidate=${maxAge * 4}`);
+  }
+  next();
+};
+app.use('/api/posts', publicCache(30));
+app.use('/api/notices', publicCache(60));
+app.use('/api/testimonials/approved', publicCache(120));
+app.use('/api/mcqs/categories', publicCache(300));
 
 // API Routes
 app.use('/api/auth', require('./routes/auth'));

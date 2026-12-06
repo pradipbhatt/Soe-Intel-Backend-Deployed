@@ -57,7 +57,7 @@ exports.getApprovedTestimonials = async (req, res) => {
       status: 'approved',
       isVisible: true
     })
-      .populate('user', 'displayName email photoURL')
+      .populate('user', 'displayName photoURL')
       .sort({ approvedAt: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
@@ -92,7 +92,7 @@ exports.getAllTestimonials = async (req, res) => {
     const query = status ? { status } : {};
     
     const testimonials = await Testimonial.find(query)
-      .populate('user', 'displayName email photoURL')
+      .populate('user', 'displayName photoURL')
       .populate('approvedBy', 'displayName email')
       .sort({ createdAt: -1 })
       .limit(parseInt(limit))

@@ -1,4 +1,9 @@
 const User = require('../models/User');
+
+// Emails are private: only admins receive them from the API.
+const canSeeEmails = (user) => ['admin', 'superadmin'].includes(user?.role);
+const userPopulateFields = (user) =>
+  canSeeEmails(user) ? 'displayName photoURL email uid' : 'displayName photoURL uid';
 const Connection = require('../models/Connection');
 const Notification = require('../models/Notification');
 
@@ -38,8 +43,11 @@ exports.listUsers = async (req, res) => {
       sort = { _id: -1 }; // Default to newest
     }
     
+    // Emails are private: only privileged roles receive them.
+    const isPrivileged = ['admin', 'superadmin'].includes(req.user?.role);
+    const publicFields = 'displayName photoURL uid role department batch semester';
     const items = await User.find(filter)
-      .select('displayName email photoURL uid role department batch semester')
+      .select(isPrivileged ? `${publicFields} email` : publicFields)
       .sort(sort)
       .limit(pageSize + 1) // Fetch one extra to check if more exist
       .lean();
@@ -71,7 +79,7 @@ exports.requestConnection = async (req, res) => {
       { requester, recipient: userId },
       { $setOnInsert: { status: 'pending' } },
       { upsert: true, new: true }
-    ).populate('requester recipient', 'displayName email photoURL');
+    ).populate('requester recipient', userPopulateFields(req.user));
     
     // Emit socket event for real-time updates
     try {
@@ -129,12 +137,12 @@ exports.listRequests = async (req, res) => {
     const incoming = await Connection.find({ 
       recipient: userId, 
       status: 'pending' 
-    }).populate('requester', 'displayName photoURL email uid');
+    }).populate('requester', userPopulateFields(req.user));
     
     const outgoing = await Connection.find({ 
       requester: userId, 
       status: 'pending' 
-    }).populate('recipient', 'displayName photoURL email uid');
+    }).populate('recipient', userPopulateFields(req.user));
     
     // Filter out requests with null users (deleted accounts)
     const validIncoming = incoming.filter(req => req.requester);
@@ -157,7 +165,7 @@ exports.respondRequest = async (req, res) => {
     const finalAction = action || queryAction;
     
     const conn = await Connection.findById(requestId)
-      .populate('requester recipient', 'displayName email photoURL');
+      .populate('requester recipient', userPopulateFields(req.user));
     
     if (!conn) return res.status(404).json({ message: 'Request not found' });
     
@@ -284,7 +292,7 @@ exports.listConnections = async (req, res) => {
       }
       
       const items = await Connection.find(filter)
-        .populate('requester recipient', 'displayName photoURL email uid')
+        .populate('requester recipient', userPopulateFields(req.user))
         .sort({ _id: -1 })
         .limit(pageSize + 1)
         .lean();
@@ -302,7 +310,7 @@ exports.listConnections = async (req, res) => {
     const conns = await Connection.find({
       status: 'accepted',
       $or: [{ requester: userId }, { recipient: userId }]
-    }).populate('requester recipient', 'displayName photoURL email uid');
+    }).populate('requester recipient', userPopulateFields(req.user));
     
     // Filter out connections where requester or recipient is null (deleted users)
     const validConns = conns.filter(conn => conn.requester && conn.recipient);
@@ -332,12 +340,15 @@ exports.getUserProfile = async (req, res) => {
     const { userId } = req.params;
     let user;
     
+    const isPrivileged = ['admin', 'superadmin'].includes(req.user?.role);
+    const isSelf = req.user?.uid === userId || String(req.user?._id) === userId;
+    const publicFields = 'uid displayName photoURL role batch semester registrationCardNumber studentId department bio phone';
+    const fields = isPrivileged || isSelf ? `${publicFields} email` : publicFields;
+
     if (userId.length > 24) {
-      user = await User.findOne({ uid: userId })
-        .select('uid displayName email photoURL role batch semester registrationCardNumber studentId department bio phone');
+      user = await User.findOne({ uid: userId }).select(fields);
     } else {
-      user = await User.findById(userId)
-        .select('uid displayName email photoURL role batch semester registrationCardNumber studentId department bio phone');
+      user = await User.findById(userId).select(fields);
     }
     
     if (!user) {

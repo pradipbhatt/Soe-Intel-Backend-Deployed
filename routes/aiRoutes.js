@@ -13,6 +13,15 @@
 const express = require('express');
 const router = express.Router();
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { generateText } = require('../utils/aiClient');
+const multer = require('multer');
+const pdfParse = require('pdf-parse');
+
+// PDF text extraction stays on the server: small memory buffer, no disk writes.
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 30 * 1024 * 1024 },
+});
 
 // Initialize Google Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
@@ -45,24 +54,16 @@ router.post('/chat', async (req, res) => {
       });
     }
 
-    console.log('✅ Gemini API key found, attempting to generate response...');
-    console.log('📝 Using model: gemini-2.0-flash');
+    const text = await generateText(prompt);
+    if (!text) {
+      return res.status(503).json({
+        error: 'AI assistant is unavailable',
+        fallback: true,
+        response: getFallbackChatResponse(message, context),
+      });
+    }
 
-    // Generate AI response using Google Gemini
-    // Use gemini-2.0-flash - confirmed working model
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.0-flash",
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 1000,
-      }
-    });
-
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
-
-    res.json({ 
+    res.json({
       response: text,
       timestamp: new Date().toISOString()
     });
@@ -87,6 +88,83 @@ router.post('/chat', async (req, res) => {
  * POST /api/ai/explain
  * Provides detailed explanations for quiz questions
  */
+/**
+ * POST /api/ai/document
+ * Document-aware AI: ask, summarize or generate MCQs from extracted PDF text.
+ * Body: { task: 'ask'|'summary'|'mcq', document, question?, count? }
+ */
+/**
+ * POST /api/ai/extract
+ * Multipart PDF upload -> plain text, used by the practice page.
+ */
+router.post('/extract', pdfUpload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+    if (req.file.mimetype !== 'application/pdf') {
+      return res.status(400).json({ error: 'Only PDF files are supported' });
+    }
+    const parsed = await pdfParse(req.file.buffer);
+    const text = (parsed.text || '').trim();
+    if (!text) return res.status(422).json({ error: 'No selectable text found (scanned PDF?)' });
+    res.json({ text: text.slice(0, 200000), pages: parsed.numpages });
+  } catch (error) {
+    console.error('PDF extract failed:', error.message);
+    res.status(500).json({ error: 'Could not read this PDF' });
+  }
+});
+
+router.post('/document', async (req, res) => {
+  try {
+    const { task = 'ask', document = '', question = '', count = 5 } = req.body || {};
+    const doc = String(document).slice(0, 14000);
+    if (!doc.trim()) {
+      return res.status(400).json({ error: 'Document text is required' });
+    }
+
+    let prompt = '';
+    if (task === 'summary') {
+      prompt = `Summarize the document below in 5 concise bullet points. Keep names, numbers and dates. Return only the bullets.
+
+DOCUMENT:
+${doc}`;
+    } else if (task === 'mcq') {
+      prompt = `Create ${Math.min(10, Math.max(1, Number(count) || 5))} multiple-choice questions from the document below.
+Return ONLY a valid JSON array (no markdown fences) of objects shaped like:
+{"question": string, "options": [string, string, string, string], "answer": string}
+The "answer" must be exactly one of the options.
+
+DOCUMENT:
+${doc}`;
+    } else {
+      prompt = `Answer the question using ONLY the document below. If the answer is not in it, say so.
+
+Question: ${question}
+
+DOCUMENT:
+${doc}`;
+    }
+
+    const text = await generateText(prompt);
+    if (!text) return res.status(503).json({ error: 'The AI service is unavailable right now' });
+
+    let mcqs = [];
+    if (task === 'mcq') {
+      const cleaned = text.replace(/^```(?:json)?/m, '').replace(/```\s*$/m, '').trim();
+      try {
+        const parsed = JSON.parse(cleaned);
+        if (Array.isArray(parsed)) mcqs = parsed;
+      } catch {
+        mcqs = [];
+      }
+    }
+
+    res.json({ text, mcqs, provider: 'ai', timestamp: new Date().toISOString() });
+  } catch (error) {
+    console.error('Document AI error:', error.message);
+    res.status(500).json({ error: 'Document AI failed' });
+  }
+});
+
 router.post('/explain', async (req, res) => {
   try {
     const { question, options, correctAnswer } = req.body;
@@ -111,12 +189,12 @@ Provide a clear explanation that:
 
 Keep the explanation under 150 words.`;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const explanation = response.text();
+    const explanation = await generateText(prompt);
+    if (!explanation) {
+      return res.status(503).json({ error: 'AI explanation is unavailable right now' });
+    }
 
-    res.json({ 
+    res.json({
       explanation,
       timestamp: new Date().toISOString()
     });
@@ -162,10 +240,7 @@ Requirements:
 
 Format: Return only the 5 numbered tips, nothing else.`;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
+    const text = (await generateText(prompt)) || '';
 
     // Parse numbered tips from response
     const tips = text

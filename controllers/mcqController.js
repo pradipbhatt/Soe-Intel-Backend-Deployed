@@ -1226,100 +1226,10 @@ ${question.subcategory ? `Subcategory: ${question.subcategory}` : ''}
 Difficulty: ${question.difficulty}
     `.trim();
     
-    // Call Gemini API
-    const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-    
-    if (!GEMINI_API_KEY) {
-      console.error('❌ GEMINI_API_KEY not found in environment variables');
-      return res.status(500).json({ 
-        error: 'Gemini API key not configured',
-        details: 'GEMINI_API_KEY environment variable is missing',
-        message: 'AI assistance is currently unavailable'
-      });
-    }
-    
-    console.log('✅ Gemini API key found');
-    
-    const prompt = `You are a helpful educational assistant. Based on the following MCQ question context, answer the user's query in a clear, educational manner.
+    // One shared AI chain: SubQ first, then Gemini.
+    const { generateText } = require('../utils/aiClient');
+    const aiResponse = (await generateText(prompt)) || 'Could not generate a response. Please try again.';
 
-${questionContext}
-
-User Query: ${query}
-
-FORMATTING GUIDELINES - STRICTLY FOLLOW:
-
-1. **Structure**: Start with a brief intro, then use numbered lists or bullet points
-2. **Key Terms**: Wrap technical terms and variables in backticks: \`resistance\`, \`resistivity\`
-3. **Emphasis**: Use **bold** for important concepts
-4. **Formulas**: 
-   - Inline math: Use $formula$ 
-   - Display equations: Use $$formula$$ on separate lines
-   - Example: The formula is $$R = \\rho \\frac{L}{A}$$
-5. **Lists**: 
-   - Use numbered lists (1., 2., 3.) for sequential steps
-   - Use bullet points (-) for related items with proper indentation
-6. **Sections**: Use ## for main sections, ### for subsections
-7. **Clarity**: Break complex explanations into digestible paragraphs
-
-EXAMPLE FORMAT:
-## Explanation
-
-The **key concept** here is that \`variable_name\` depends on:
-
-- First factor with \`technical_term\`
-- Second factor  
-- Third factor
-
-The relationship is given by:
-
-$$formula = here$$
-
-Where:
-- \`symbol\` represents something
-- \`another\` represents something else
-
-Now provide a well-formatted, educational answer following these guidelines.`;
-
-    console.log('🚀 Calling Gemini API with model: gemini-2.0-flash');
-    
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{ text: prompt }]
-          }],
-          generationConfig: {
-            temperature: 0.7,
-            topK: 40,
-            topP: 0.95,
-            maxOutputTokens: 1024,
-          }
-        })
-      }
-    );
-    
-    if (!response.ok) {
-      const errorData = await response.text();
-      console.error('❌ Gemini API error:', response.status, response.statusText);
-      console.error('Error response:', errorData);
-      throw new Error(`Gemini API error (${response.status}): ${response.statusText}. ${errorData}`);
-    }
-    
-    console.log('✅ Gemini API response received');
-    
-    const data = await response.json();
-    let aiResponse = 'Could not generate a response. Please try again.';
-    if (data && data.candidates && data.candidates[0] && data.candidates[0].content && 
-        data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
-      aiResponse = data.candidates[0].content.parts[0].text;
-      console.log('✅ AI Response generated:', aiResponse.substring(0, 100) + '...');
-    } else {
-      console.log('⚠️ No valid response in Gemini data');
-    }
-    
     res.status(200).json({ 
       answer: aiResponse,
       questionContext: {

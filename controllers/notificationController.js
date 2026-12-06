@@ -18,7 +18,7 @@ exports.getNotifications = async (req, res) => {
     }
 
     const notifications = await Notification.find(filter)
-      .populate('fromUser', 'displayName photoURL email uid')
+      .populate('fromUser', 'displayName photoURL uid')
       .sort({ createdAt: -1 })
       .limit(pageSize + 1)
       .lean();
@@ -70,7 +70,7 @@ exports.markAsRead = async (req, res) => {
       { _id: notificationId, userId },
       { read: true },
       { new: true }
-    ).populate('fromUser', 'displayName photoURL email uid');
+    ).populate('fromUser', 'displayName photoURL uid');
 
     if (!notification) {
       return res.status(404).json({ message: 'Notification not found' });

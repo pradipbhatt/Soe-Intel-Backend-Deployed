@@ -7,6 +7,9 @@ const connectDB = async () => {
     const conn = await mongoose.connect(process.env.MONGO_URI, {
       serverSelectionTimeoutMS: 10000, // 10 second timeout
       socketTimeoutMS: 45000,
+      // Keep total connections across instances well under the Atlas cap.
+      maxPoolSize: Number(process.env.MONGO_MAX_POOL) || 20,
+      minPoolSize: 2,
     });
 
     console.log(`MongoDB connected. Host=${conn.connection.host} Database=${conn.connection.name}`);
