@@ -60,6 +60,28 @@ exports.createGroup = async (req, res) => {
   }
 };
 
+// Get a single conversation (with member identities)
+exports.getConversation = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { conversationId } = req.params;
+
+    const convo = await Conversation.findById(conversationId).populate(
+      'members',
+      'uid displayName photoURL'
+    );
+    if (!convo) return res.status(404).json({ message: 'Conversation not found' });
+    if (!convo.members.some((m) => m._id.toString() === userId.toString())) {
+      return res.status(403).json({ message: 'Not a member' });
+    }
+
+    res.json(convo);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Failed to load conversation' });
+  }
+};
+
 // List conversations with pagination
 exports.listConversations = async (req, res) => {
   try {
@@ -153,7 +175,7 @@ exports.sendMessage = async (req, res) => {
     
     message = await message.populate({ 
       path: 'sender', 
-      select: 'displayName photoURL' 
+      select: 'uid displayName photoURL' 
     });
 
     // Emit socket event

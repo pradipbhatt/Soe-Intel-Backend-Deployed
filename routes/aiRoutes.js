@@ -16,6 +16,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { generateText } = require('../utils/aiClient');
 const multer = require('multer');
 const pdfParse = require('pdf-parse');
+const { aiLimiter } = require('../middleware/rateLimiter');
 
 // PDF text extraction stays on the server: small memory buffer, no disk writes.
 const pdfUpload = multer({
@@ -97,7 +98,7 @@ router.post('/chat', async (req, res) => {
  * POST /api/ai/extract
  * Multipart PDF upload -> plain text, used by the practice page.
  */
-router.post('/extract', pdfUpload.single('file'), async (req, res) => {
+router.post('/extract', aiLimiter, pdfUpload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     if (req.file.mimetype !== 'application/pdf') {
@@ -113,7 +114,7 @@ router.post('/extract', pdfUpload.single('file'), async (req, res) => {
   }
 });
 
-router.post('/document', async (req, res) => {
+router.post('/document', aiLimiter, async (req, res) => {
   try {
     const { task = 'ask', document = '', question = '', count = 5 } = req.body || {};
     const doc = String(document).slice(0, 14000);

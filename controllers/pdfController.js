@@ -1,6 +1,15 @@
 const Pdf = require('../models/Pdf');
 const User = require('../models/User');
 const admin = require('firebase-admin');
+const axios = require('axios');
+
+// Hosts we are willing to proxy files from (prevents SSRF through fileUrl).
+const ALLOWED_DOWNLOAD_HOSTS = new Set([
+  'res.cloudinary.com',
+  'drive.google.com',
+  'docs.google.com',
+  'lh3.googleusercontent.com'
+]);
 
 // Helper function to validate Google Drive URL
 const validateGoogleDriveUrl = (url) => {
@@ -434,6 +443,78 @@ const getPdfById = async (req, res) => {
   }
 };
 
+// Proxy a PDF download through the API so it can be rate limited,
+// CAPTCHA protected and counted. The raw file URL is never sent to the client.
+const downloadPdf = async (req, res) => {
+  let sourceUrl;
+  try {
+    const pdf = await Pdf.findById(req.params.id);
+    if (!pdf) {
+      return res.status(404).json({
+        success: false,
+        message: 'PDF not found.'
+      });
+    }
+
+    sourceUrl =
+      pdf.isGoogleDrive && pdf.googleDriveId
+        ? generateGoogleDriveDownloadUrl(pdf.googleDriveId)
+        : pdf.fileUrl;
+
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(sourceUrl);
+    } catch {
+      return res.status(400).json({
+        success: false,
+        message: 'This PDF has no downloadable file.'
+      });
+    }
+    if (!ALLOWED_DOWNLOAD_HOSTS.has(parsedUrl.hostname)) {
+      console.error('Blocked download from disallowed host:', parsedUrl.hostname);
+      return res.status(400).json({
+        success: false,
+        message: 'This PDF file source is not supported.'
+      });
+    }
+
+    const upstream = await axios.get(sourceUrl, {
+      responseType: 'stream',
+      maxRedirects: 5,
+      timeout: 30000,
+      headers: { 'User-Agent': 'SOE-Intel/1.0' },
+      validateStatus: (status) => status >= 200 && status < 400
+    });
+
+    pdf.downloadCount = (pdf.downloadCount || 0) + 1;
+    await pdf.save();
+
+    const safeTitle =
+      (pdf.title || 'document')
+        .replace(/[^\w\s.-]/g, '')
+        .trim()
+        .slice(0, 100) || 'document';
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeTitle}.pdf"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+
+    upstream.data.on('error', (error) => {
+      console.error('PDF stream error:', error.message);
+      res.destroy(error);
+    });
+    upstream.data.pipe(res);
+  } catch (error) {
+    console.error('Error downloading PDF:', error.message);
+    if (!res.headersSent) {
+      return res.status(502).json({
+        success: false,
+        message: 'Could not fetch the PDF file. Please try again later.'
+      });
+    }
+    res.destroy();
+  }
+};
+
 // Delete PDF
 const deletePdf = async (req, res) => {
   try {
@@ -648,6 +729,7 @@ module.exports = {
   getFilterMetadata,
   getPdfById,
   getPdfsBySemester,
+  downloadPdf,
   deletePdf,
   updatePdf,
   getUserPdfs

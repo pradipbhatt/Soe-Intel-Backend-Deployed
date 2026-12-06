@@ -279,6 +279,34 @@ This initial setup focuses on:
 - Redis is optional; the app will continue without it
 - Verify Redis URL and credentials if you need caching
 
+
+
+## 🔐 Download protection (rate limit + reCAPTCHA)
+
+PDF downloads are proxied through `GET /api/pdfs/:id/download`, which is rate
+limited per IP and (when configured) requires a Google reCAPTCHA token. The raw
+file URL is fetched server-side and streamed back, so the download count is
+accurate and bulk scraping is slowed down.
+
+Environment variables:
+
+```bash
+# Backend (.env)
+RECAPTCHA_SECRET_KEY=your_recaptcha_secret_key   # enables verification when set
+
+# Frontend (.env.local)
+NEXT_PUBLIC_RECAPTCHA_SITE_KEY=your_recaptcha_site_key
+```
+
+- The client sends the token in the `x-recaptcha-token` header.
+- reCAPTCHA v2 (checkbox) and v3 (score) responses are both supported; v3
+  scores below `0.5` are rejected.
+- Verification is skipped when `RECAPTCHA_SECRET_KEY` is unset or `DEV_MODE=1`,
+  so local development keeps working without keys. Set the keys in production.
+- Download limit: 20 per 15 minutes per IP (`downloadLimiter`); AI document
+  endpoints: 30 per 15 minutes per IP (`aiLimiter`). Both are tuned in
+  `middleware/rateLimiter.js`.
+
 ## 📄 License
 
 ISC

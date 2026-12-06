@@ -9,6 +9,9 @@ router.post('/conversations/direct', verifyFirebaseToken, chatController.getOrCr
 // Create group conversation
 router.post('/conversations/group', verifyFirebaseToken, chatController.createGroup);
 
+// Get a single conversation by id
+router.get('/conversations/:conversationId', verifyFirebaseToken, chatController.getConversation);
+
 // List all conversations (with pagination)
 router.get('/conversations', verifyFirebaseToken, chatController.listConversations);
 
