@@ -25,6 +25,15 @@ const noticeSchema = new mongoose.Schema({
         enum: ['image', 'pdf', 'none'],
         default: 'none'
     },
+    // Optional structured dates for exam notices (e.g. NEC license exam).
+    eventDate: {
+        type: Date,
+        default: null
+    },
+    deadline: {
+        type: Date,
+        default: null
+    },
     createdBy: {
         type: mongoose.Schema.ObjectId,
         ref: 'User',

@@ -9,6 +9,9 @@ const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db');
 const { initializeFirebase } = require('./config/firebase');
 const errorHandler = require('./middleware/errorHandler');
+const AnonymousRoom = require('./models/AnonymousRoom');
+const AnonymousMessage = require('./models/AnonymousMessage');
+const AnonymousRoomLog = require('./models/AnonymousRoomLog');
 
 const app = express();
 const server = http.createServer(app);
@@ -70,6 +73,7 @@ app.set('io', io);
 
 // Map to track user socket connections for audio calls
 const userSockets = new Map(); // userId -> socketId
+const anonRooms = new Map(); // room code -> Map<socketId, anonId>
 
 // Socket.IO connection handling
 io.on('connection', (socket) => {
@@ -83,8 +87,12 @@ io.on('connection', (socket) => {
     console.log(`User ${userId} joined their room, socket: ${socket.id}`);
   });
 
-  // Join conversation room
+  // Join conversation room (signed-in users only)
   socket.on('chat:join_room', (conversationId) => {
+    if (!socket.userId) {
+      socket.emit('chat:error', { message: 'Sign in to join conversations.' });
+      return;
+    }
     socket.join(conversationId.toString());
     console.log(`Socket ${socket.id} joined conversation ${conversationId}`);
   });
@@ -201,6 +209,159 @@ io.on('connection', (socket) => {
 
   // ==================== END AUDIO CALL HANDLERS ====================
 
+  // ==================== ANONYMOUS PUBLIC ROOMS ====================
+  // Guests only: an authenticated socket cannot join these, and guests only
+  // ever talk to other guests inside the same room.
+
+  const anonRoomKey = (code) => `anon:${String(code)}`;
+
+  const emitAnonPresence = (code) => {
+    const members = anonRooms.get(code);
+    const ids = members ? Array.from(new Set(members.values())) : [];
+    io.to(anonRoomKey(code)).emit('anon:presence', { count: ids.length, members: ids });
+  };
+
+  const findAnonSocket = (code, anonId) => {
+    const members = anonRooms.get(code);
+    if (!members) return null;
+    for (const [socketId, id] of members) {
+      if (id === anonId) return io.sockets.sockets.get(socketId) ?? null;
+    }
+    return null;
+  };
+
+  const leaveAnonRoom = (code) => {
+    if (!code) return;
+    socket.leave(anonRoomKey(code));
+    const members = anonRooms.get(code);
+    if (members) {
+      members.delete(socket.id);
+      if (members.size === 0) anonRooms.delete(code);
+    }
+    emitAnonPresence(code);
+  };
+
+  socket.on('anon:join', ({ code, anonId } = {}) => {
+    if (socket.userId) {
+      socket.emit('anon:error', { message: 'Signed-in users cannot join anonymous rooms.' });
+      return;
+    }
+    if (!code) return;
+    if (socket.anonCode && socket.anonCode !== String(code)) leaveAnonRoom(socket.anonCode);
+    socket.anonCode = String(code);
+    socket.anonId = String(anonId || socket.id);
+    socket.join(anonRoomKey(code));
+    if (!anonRooms.has(socket.anonCode)) anonRooms.set(socket.anonCode, new Map());
+    anonRooms.get(socket.anonCode).set(socket.id, socket.anonId);
+    const memberCount = new Set(anonRooms.get(socket.anonCode).values()).size;
+    AnonymousRoom.updateOne(
+      { code: socket.anonCode, $or: [{ peakMembers: { $lt: memberCount } }, { peakMembers: { $exists: false } }] },
+      { $set: { peakMembers: memberCount } }
+    ).catch(() => {});
+    emitAnonPresence(socket.anonCode);
+  });
+
+  socket.on('anon:leave', () => {
+    leaveAnonRoom(socket.anonCode);
+    socket.anonCode = undefined;
+  });
+
+  socket.on('anon:message', async ({ code, body } = {}) => {
+    if (socket.userId) return;
+    const roomCode = code ?? socket.anonCode;
+    if (!roomCode || !socket.anonId || !socket.rooms.has(anonRoomKey(roomCode))) return;
+    const text = String(body ?? '').trim().slice(0, 2000);
+    if (!text) return;
+
+    // Per-socket rate limit: at most 5 messages per second.
+    const now = Date.now();
+    socket.anonMsgTimes = (socket.anonMsgTimes ?? []).filter((time) => now - time < 1000);
+    if (socket.anonMsgTimes.length >= 5) return;
+    socket.anonMsgTimes.push(now);
+
+    // Privacy: message content is never written to the database.
+    // Only an aggregate counter is kept for the room log.
+    try {
+      await AnonymousRoom.updateOne(
+        { code: roomCode },
+        { $inc: { messageCount: 1 }, $set: { lastActiveAt: new Date() } }
+      );
+    } catch (error) {
+      console.error('anon room counter update failed:', error.message);
+    }
+
+    io.to(anonRoomKey(roomCode)).emit('anon:message', {
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      anonId: socket.anonId,
+      body: text,
+      createdAt: new Date().toISOString(),
+    });
+  });
+
+  socket.on('anon:typing', ({ code } = {}) => {
+    const roomCode = code ?? socket.anonCode;
+    if (socket.userId || !roomCode) return;
+    socket.to(anonRoomKey(roomCode)).emit('anon:typing', { anonId: socket.anonId });
+  });
+
+  // WebRTC voice-call signaling, relayed only between guests of one room.
+  socket.on('anon:call:offer', ({ code, to, offer } = {}) => {
+    if (socket.userId || !code || !to || !offer) return;
+    const target = findAnonSocket(code, to);
+    if (!target) {
+      socket.emit('anon:call:unavailable', { to });
+      return;
+    }
+    io.to(target.id).emit('anon:call:offer', { from: socket.anonId, offer });
+  });
+
+  socket.on('anon:call:answer', ({ code, to, answer } = {}) => {
+    if (socket.userId || !code || !to || !answer) return;
+    const target = findAnonSocket(code, to);
+    if (target) io.to(target.id).emit('anon:call:answer', { from: socket.anonId, answer });
+  });
+
+  socket.on('anon:call:ice', ({ code, to, candidate } = {}) => {
+    if (socket.userId || !code || !to || !candidate) return;
+    const target = findAnonSocket(code, to);
+    if (target) io.to(target.id).emit('anon:call:ice', { from: socket.anonId, candidate });
+  });
+
+  socket.on('anon:call:end', ({ code, to } = {}) => {
+    if (socket.userId || !code) return;
+    const target = to ? findAnonSocket(code, to) : null;
+    if (target) io.to(target.id).emit('anon:call:ended', { from: socket.anonId });
+  });
+
+  // Ending a room deletes every message permanently.
+  socket.on('anon:end', async ({ code } = {}) => {
+    const roomCode = code ?? socket.anonCode;
+    if (socket.userId || !roomCode) return;
+    try {
+      const room = await AnonymousRoom.findOneAndDelete({ code: roomCode });
+      if (room) {
+        await AnonymousRoomLog.create({
+          code: room.code,
+          createdAt: room.createdAt,
+          endedAt: new Date(),
+          messageCount: room.messageCount ?? 0,
+          peakMembers: room.peakMembers ?? 0,
+        });
+      }
+      // Purge any legacy stored content from older versions.
+      await AnonymousMessage.deleteMany({ room: roomCode });
+    } catch (error) {
+      console.error('anon room delete failed:', error.message);
+    }
+    io.to(anonRoomKey(roomCode)).emit('anon:ended');
+    const members = anonRooms.get(roomCode);
+    if (members) {
+      for (const id of members.keys()) io.sockets.sockets.get(id)?.leave(anonRoomKey(roomCode));
+      anonRooms.delete(roomCode);
+    }
+  });
+  // ==================== END ANONYMOUS PUBLIC ROOMS ====================
+
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);
 
@@ -208,6 +369,18 @@ io.on('connection', (socket) => {
     if (socket.userId) {
       userSockets.delete(socket.userId.toString());
       console.log(`Removed user ${socket.userId} from active sockets map`);
+    }
+
+    // Anonymous rooms: drop the guest and refresh presence.
+    if (socket.anonCode) {
+      const code = socket.anonCode;
+      const members = anonRooms.get(code);
+      if (members) {
+        members.delete(socket.id);
+        if (members.size === 0) anonRooms.delete(code);
+      }
+      const ids = anonRooms.get(code) ? Array.from(new Set(anonRooms.get(code).values())) : [];
+      io.to(`anon:${code}`).emit('anon:presence', { count: ids.length, members: ids });
     }
   });
 });
@@ -346,11 +519,13 @@ app.use('/api/scoreboard', require('./routes/scoreboardRoutes'));
 app.use('/api/testimonials', require('./routes/testimonials'));
 app.use('/api/connections', require('./routes/connections'));
 app.use('/api/chat', require('./routes/chat'));
+app.use('/api/anon', require('./routes/anonChat')); // Public anonymous chat rooms
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/encryption', require('./routes/encryption')); // E2E Encryption key management
 app.use('/api/seo', require('./routes/seo')); // SEO management
 app.use('/api/notices', require('./routes/noticeRoutes')); // Notices management
+app.use('/api/posts', require('./routes/postRoutes')); // Managed news/feed posts
 
 // Root Route
 app.get('/', (req, res) => {

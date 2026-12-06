@@ -35,7 +35,16 @@ exports.getNotice = asyncHandler(async (req, res, next) => {
 // @desc    Create new notice
 // @route   POST /api/notices
 // @access  Private (Admin only)
+function sanitizeDates(body) {
+    for (const field of ['eventDate', 'deadline']) {
+        if (body[field] === '' || body[field] === 'null' || body[field] === 'undefined') {
+            delete body[field];
+        }
+    }
+}
+
 exports.createNotice = asyncHandler(async (req, res, next) => {
+    sanitizeDates(req.body);
     console.log('✏️ POST /api/notices - Creating notice:', req.body);
     console.log('📁 File:', req.file);
 
@@ -60,6 +69,7 @@ exports.createNotice = asyncHandler(async (req, res, next) => {
 // @route   PUT /api/notices/:id
 // @access  Private (Admin only)
 exports.updateNotice = asyncHandler(async (req, res, next) => {
+    sanitizeDates(req.body);
     let notice = await Notice.findById(req.params.id);
 
     if (!notice) {
